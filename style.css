@@ -35,6 +35,9 @@ main img {
 }
 
 #stop {
+    /* Stay reachable while the pads scroll on small screens. */
+    position: sticky;
+    bottom: 20px;
     margin-top: 20px;
     padding: 12px 24px;
     font: inherit;
