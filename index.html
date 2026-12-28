@@ -1,27 +1,33 @@
 <!DOCTYPE html>
-<html>
-    <head></head>
-    <div></div>
-    <body>
-        <p>
-            Tuan's Sound Board
-        </p>
-        <script src="java.js"></script>
-        <button onclick="vineboom()">
-            <img src="pictures/vineboom.gif"/>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tuan's Sound Board</title>
+    <meta name="description" content="Click a pad, hear a meme.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔊</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <script src="java.js" defer></script>
+</head>
+<body>
+    <h1>Tuan's Sound Board</h1>
+    <main>
+        <button type="button" data-sound="sounds/vineboom.wav">
+            <img src="pictures/vineboom.gif" alt="Vine boom" width="200" height="200">
         </button>
-        <button onclick="bruh()">
-            <img src="pictures/bruh.gif"/>
+        <button type="button" data-sound="sounds/bruh.mp3">
+            <img src="pictures/bruh.gif" alt="Bruh" width="200" height="200">
         </button>
-        <button onclick="ohhellnah()">
-            <img src="pictures/ohhellnah.gif"/>
+        <button type="button" data-sound="sounds/ohhellnah.mp3">
+            <img src="pictures/ohhellnah.gif" alt="Oh hell nah" width="200" height="200">
         </button>
-        <button onclick="a_ohhellnah()">
-            <img src="pictures/ohhellnah.gif"/>
+        <button type="button" data-sound="sounds/a_ohhellnah.wav">
+            <img src="pictures/ohhellnahswag.gif" alt="Oh hell nah, swag version" width="200" height="200">
         </button>
-        <button onclick="dreams()">
-            <img src="pictures/dreams.gif"/>
+        <button type="button" data-sound="sounds/dreams.mp3" data-volume="0.8" data-preload="none">
+            <img src="pictures/dreams.gif" alt="Dreams" width="200" height="200">
         </button>
-    </body>
-    <link rel="stylesheet" href="style.css"/>
+    </main>
+    <button type="button" id="stop">Stop all sounds</button>
+</body>
 </html>

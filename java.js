@@ -1,22 +1,26 @@
-function vineboom(){
-    var snd = new Audio('sounds/vineboom.wav')
-    snd.play()
-}
-function bruh(){
-    var snd = new Audio('sounds/bruh.mp3')
-    snd.play()
-}
-function ohhellnah(){
-    var snd = new Audio('sounds/ohhellnah.mp3')
-    snd.play()
-}
-function a_ohhellnah(){
-    var snd = new Audio('sounds/a_ohhellnah.wav')
-    snd.play()
-}
-function dreams(){
-    var snd = new Audio('sounds/dreams.mp3')
-    snd.volume=0.8
-    snd.play()
+// Each pad owns one Audio element: pressing it again restarts the sound
+// instead of stacking another copy, and "Stop" can reach every sound.
+const sounds = []
+
+for (const pad of document.querySelectorAll('[data-sound]')) {
+    const sound = new Audio()
+    sound.preload = pad.dataset.preload ?? 'auto'
+    sound.volume = Number(pad.dataset.volume ?? 1)
+    sound.src = pad.dataset.sound
+    sounds.push(sound)
+
+    pad.addEventListener('click', () => {
+        sound.currentTime = 0
+        sound.play().catch((error) => {
+            // AbortError just means Stop was pressed while the sound was loading.
+            if (error.name !== 'AbortError') console.error(`Could not play ${pad.dataset.sound}`, error)
+        })
+    })
 }
 
+document.getElementById('stop').addEventListener('click', () => {
+    for (const sound of sounds) {
+        sound.pause()
+        sound.currentTime = 0
+    }
+})
