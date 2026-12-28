@@ -6,28 +6,45 @@
     <title>Tuan's Sound Board</title>
     <meta name="description" content="Click a pad, hear a meme.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔊</text></svg>">
+    <meta name="theme-color" content="#1e90ff">
+    <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <script src="java.js" defer></script>
 </head>
 <body>
-    <h1>Tuan's Sound Board</h1>
+    <header>
+        <h1>Tuan's Sound Board</h1>
+        <button type="button" id="stop">Stop all</button>
+    </header>
     <main>
-        <button type="button" data-sound="sounds/vineboom.mp3">
-            <img src="pictures/vineboom.webp" alt="Vine boom" width="200" height="200">
+        <button type="button" class="wide" data-sound="sounds/vineboom.mp3">
+            <picture>
+                <source srcset="pictures/still/vineboom.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="pictures/vineboom.webp" alt="Vine boom" width="400" height="264">
+            </picture>
+        </button>
+        <button type="button" class="wide" data-sound="sounds/dreams.mp3" data-volume="0.8" data-preload="none">
+            <picture>
+                <source srcset="pictures/still/dreams.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="pictures/dreams.webp" alt="" width="400" height="225">
+            </picture>
+            <span class="caption">Dreams</span>
         </button>
         <button type="button" data-sound="sounds/bruh.mp3">
-            <img src="pictures/bruh.webp" alt="Bruh" width="200" height="200">
+            <picture>
+                <source srcset="pictures/still/bruh.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="pictures/bruh.webp" alt="Bruh" width="400" height="400">
+            </picture>
         </button>
         <button type="button" data-sound="sounds/ohhellnah.mp3">
-            <img src="pictures/ohhellnah.webp" alt="Oh hell naw" width="200" height="200">
+            <picture>
+                <source srcset="pictures/still/ohhellnah.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="pictures/ohhellnah.webp" alt="Oh hell naw" width="400" height="400">
+            </picture>
         </button>
         <button type="button" data-sound="sounds/a_ohhellnah.mp3">
-            <img src="pictures/ohhellnahswag.gif" alt="Oh hell naw, swag version" width="200" height="200">
-        </button>
-        <button type="button" data-sound="sounds/dreams.mp3" data-volume="0.8" data-preload="none">
-            <img src="pictures/dreams.webp" alt="Dreams" width="200" height="200">
+            <img src="pictures/ohhellnahswag.gif" alt="Oh hell naw, swag version" width="220" height="220">
         </button>
     </main>
-    <button type="button" id="stop">Stop all sounds</button>
 </body>
 </html>

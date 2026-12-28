@@ -1,44 +1,172 @@
+@font-face {
+    font-family: Anton;
+    src: url(fonts/anton.woff2) format("woff2");
+    font-display: swap;
+}
+
+:root {
+    --blue: #1e90ff;
+    --navy: #0a2a4d;
+    --lit: #ffe600;
+    --gap: 12px;
+    --depth: 6px;
+    /* Size the board from the screen height so every pad fits without scrolling. */
+    --room: calc(100dvh - 116px);
+    --board: clamp(240px, var(--room) * 1.5, 900px);
+}
+
 body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100dvh;
     margin: 0;
-    padding: 20px;
-    background: dodgerblue;
-    font-family: system-ui, sans-serif;
-    text-align: center;
+    padding: 0 16px 20px;
+    background: var(--blue);
+    font-family: Anton, Impact, sans-serif;
+}
+
+header,
+main {
+    box-sizing: border-box;
+    width: min(100%, var(--board));
+    margin-inline: auto;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: min(100%, 340px);
+    padding-block: 14px;
+    background: var(--blue);
+}
+
+/* Meme caption lettering, to match the text baked into the GIFs. */
+h1,
+.caption {
+    color: white;
+    -webkit-text-stroke: 5px black;
+    paint-order: stroke fill;
 }
 
 h1 {
-    margin: 0 0 20px;
-    font-size: 30px;
-    color: aliceblue;
+    margin: 0;
+    font-size: clamp(20px, 4vmin + 8px, 40px);
+    font-weight: 400;
+    line-height: 1.2;
 }
 
 main {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--gap);
 }
 
 button {
+    border: 0;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 var(--depth) 0 var(--navy);
+    color: var(--navy);
+    font: inherit;
     cursor: pointer;
+    /* Fast repeat taps should play sounds, not zoom the page. */
+    touch-action: manipulation;
+    transition: translate 80ms, box-shadow 80ms;
+}
+
+button:focus-visible {
+    outline: 4px solid var(--navy);
+    outline-offset: 3px;
 }
 
 main button {
-    padding: 6px;
+    position: relative;
+    grid-column: span 2;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 5px solid white;
 }
 
+/* A 3:2 pad across three columns is exactly as tall as a square across two. */
+main .wide {
+    grid-column: span 3;
+    aspect-ratio: 3 / 2;
+}
+
+/* Out of flow, so a picture's own shape never stretches its pad. */
 main img {
-    display: block;
-    /* Show the whole GIF without squashing wide ones into a square. */
-    object-fit: contain;
-    background: black;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.caption {
+    position: absolute;
+    inset: auto 0 8%;
+    font-size: clamp(20px, 4vmin, 34px);
+    line-height: 1.2;
 }
 
 #stop {
-    /* Stay reachable while the pads scroll on small screens. */
-    position: sticky;
-    bottom: 20px;
-    margin-top: 20px;
-    padding: 12px 24px;
-    font: inherit;
+    flex: none;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 18px;
+}
+
+.playing,
+body:has(.playing) #stop {
+    background: var(--lit);
+}
+
+main .playing {
+    border-color: var(--lit);
+    translate: 0 4px;
+    box-shadow: 0 2px 0 var(--navy), 0 0 0 4px var(--lit);
+}
+
+main button:active,
+#stop:active {
+    translate: 0 var(--depth);
+    box-shadow: 0 0 0 var(--navy);
+}
+
+/* Upright phones: one wide pad on top, squares in pairs below. */
+@media (max-aspect-ratio: 3/4) {
+    :root {
+        --board: clamp(240px, (var(--room) - var(--gap)) * 0.6, 640px);
+    }
+
+    main {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    main button,
+    main .wide {
+        grid-column: auto;
+        aspect-ratio: 1;
+    }
+
+    main button:first-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 3 / 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
 }

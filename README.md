@@ -6,8 +6,12 @@ Put the sound in `sounds/` and the picture in `pictures/`, then add a button ins
 
 ```html
 <button type="button" data-sound="sounds/new.mp3">
-    <img src="pictures/new.webp" alt="Name of the sound" width="200" height="200">
+    <img src="pictures/new.webp" alt="Name of the sound" width="400" height="400">
 </button>
 ```
 
-Optional on the button: `data-volume="0.8"` (0 to 1), and `data-preload="none"` for long files that should only load when pressed.
+Optional on the button: `data-volume="0.8"` (0 to 1), and `data-preload="none"` for long files that should only load when pressed. Add `class="wide"` for a widescreen picture.
+
+If the picture is animated, a still version for people who turn off motion goes in `pictures/still/`; copy the `<picture>` block from an existing pad.
+
+The font is [Anton](https://github.com/googlefonts/AntonFont), under the license in `fonts/anton-LICENSE.txt`.
