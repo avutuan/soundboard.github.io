@@ -4,6 +4,9 @@ Fun website with built-in sound pads: https://avutuan.github.io/soundboard.githu
 ## Keyboard
 Each pad shows the key that plays it: 1 to 0, then Q, W, E and so on. Escape is "Stop all".
 
+## Loop maker
+"Loop" opens a bar for recording presses, repeating them and adding layers (`loop.js`). "Copy link" puts the loop in the address, so nothing is stored anywhere. Links only hold built-in sounds, and they name the sound files, so renaming a file in `sounds/` breaks old links.
+
 ## Sounds visitors add
 The "+" pad lets anyone add their own sounds. They are saved in that person's browser (IndexedDB, in `added.js`) and never uploaded, so nobody else sees them. Clearing the browser's data deletes them.
 

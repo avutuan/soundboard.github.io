@@ -22,6 +22,9 @@ export async function readWave(blob) {
     return { samples: buffer.getChannelData(0), duration: buffer.duration }
 }
 
+// Audio may only start after a click, and then takes a moment to get going, so
+// features that care about timing call this first.
+export const wake = () => { context.resume() }
 export const now = () => context.currentTime
 // How long after we play something it is actually heard, e.g. over Bluetooth.
 export const outputDelay = () => context.outputLatency || 0
@@ -95,7 +98,7 @@ export class Voice {
     // `at` is a time on the now() clock. Leave it out to play straight away.
     async play(at = 0) {
         const turn = ++this.#turn
-        context.resume()
+        wake()
         if (!this.#buffer && !this.#element) {
             await this.#load()
             // Stopped, or pressed again, while it was loading.

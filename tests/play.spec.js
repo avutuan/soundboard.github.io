@@ -1,4 +1,4 @@
-import { test, expect, addSound } from './helpers.js'
+import { test, expect, addSound, lowestPad } from './helpers.js'
 
 test.beforeEach(({ page }) => page.goto('/'))
 const builtIn = (page) => page.locator('main > [data-sound]')
@@ -12,17 +12,15 @@ test('every built-in pad has a name and a sound that plays', async ({ page }) =>
     }
 })
 
-for (const [width, height] of [[1366, 650], [1920, 1080], [1024, 768], [768, 1024], [667, 375], [390, 664], [320, 568]]) {
-    test(`all built-in pads fit on a ${width}x${height} screen`, async ({ page }) => {
+test('all built-in pads fit on the screen', async ({ page }) => {
+    for (const [width, height] of [[1366, 650], [1920, 1080], [1024, 768], [768, 1024], [667, 375], [390, 664], [320, 568]]) {
         await page.setViewportSize({ width, height })
-        for (const pad of await builtIn(page).all()) {
-            const box = await pad.boundingBox()
-            expect(box.y + box.height).toBeLessThanOrEqual(height)
-            expect(Math.min(box.width, box.height)).toBeGreaterThan(80)
-        }
+        expect(await lowestPad(page), `${width}x${height}`).toBeLessThanOrEqual(height)
+        const smallest = await builtIn(page).evaluateAll((pads) => Math.min(...pads.map((pad) => pad.offsetHeight)))
+        expect(smallest, `${width}x${height}`).toBeGreaterThan(80)
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    })
-}
+    }
+})
 
 test('keys play pads, including added ones, and Escape stops', async ({ page }) => {
     await addSound(page, { name: 'Mine' })

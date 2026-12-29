@@ -54,3 +54,20 @@ export const loudness = (page) => page.evaluate(async () => {
     analyser.getFloatTimeDomainData(samples)
     return Math.max(...samples.map(Math.abs))
 })
+
+// Every sound handed to the audio clock, in seconds. Exact, however busy the
+// computer running the tests is. `total` tells sounds apart: Bruh is about 1.1
+// seconds long, Vine boom 3.0.
+export const watchAudio = (page) => page.addInitScript(() => {
+    window.started = []
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (at = 0, offset = 0, duration = this.buffer.duration) {
+        started.push({ at: at || this.context.currentTime, offset, duration, total: this.buffer.duration })
+        return start.call(this, at, offset, duration)
+    }
+})
+export const started = (page) => page.evaluate(() => window.started)
+
+// Where the last built-in pad ends, in pixels from the top of the screen.
+export const lowestPad = (page) => page.locator('main > [data-sound]')
+    .evaluateAll((pads) => Math.max(...pads.map((pad) => pad.getBoundingClientRect().bottom)))

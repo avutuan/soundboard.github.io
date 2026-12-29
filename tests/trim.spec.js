@@ -1,17 +1,9 @@
-import { test, expect, addSound, fillForm } from './helpers.js'
+import { test, expect, addSound, fillForm, started, watchAudio } from './helpers.js'
 
-test.beforeEach(({ page }) => page.goto('/'))
-
-// How long the pad stays lit, in seconds.
-const playTime = (pad) => pad.evaluate((element) => new Promise((resolve) => {
-    let started
-    new MutationObserver(() => {
-        const playing = element.classList.contains('playing')
-        if (playing) started = performance.now()
-        else if (started) resolve((performance.now() - started) / 1000)
-    }).observe(element, { attributes: true })
-    element.click()
-}))
+test.beforeEach(async ({ page }) => {
+    await watchAudio(page)
+    await page.goto('/')
+})
 
 test('a trimmed pad plays only the chosen part, also after a reload', async ({ page }) => {
     await fillForm(page) // 4.6 seconds long.
@@ -21,11 +13,15 @@ test('a trimmed pad plays only the chosen part, also after a reload', async ({ p
     await expect(page.locator('#trim-length')).toHaveText('0.80 s')
     await page.locator('#add-dialog [type=submit]').click()
     const pad = page.locator('.added .pad')
-    await expect(pad).toBeVisible()
-    expect(Math.abs(await playTime(pad) - 0.8)).toBeLessThan(0.3)
-    await page.reload()
-    await expect(pad).toBeVisible()
-    expect(Math.abs(await playTime(pad) - 0.8)).toBeLessThan(0.3)
+    for (const visit of ['first', 'second']) {
+        if (visit === 'second') await page.reload()
+        await pad.click()
+        await expect(pad).toHaveClass(/playing/)
+        const [{ offset, duration }] = await started(page)
+        expect(offset).toBe(1)
+        expect(duration).toBeCloseTo(0.8)
+        await expect(pad).not.toHaveClass(/playing/)
+    }
 })
 
 test('the part can be heard before saving, and stops when the form closes', async ({ page }) => {
@@ -64,8 +60,12 @@ test('both handles can be dragged', async ({ page }) => {
 })
 
 test('an untouched sound is saved whole', async ({ page }) => {
-    await addSound(page, { sound: 'sounds/bruh.mp3' }) // 1.06 seconds long.
-    expect(await playTime(page.locator('.added .pad'))).toBeGreaterThan(0.95)
+    await addSound(page)
+    await page.locator('.added .pad').click()
+    await expect(page.locator('.playing')).toHaveCount(1)
+    const [{ offset, duration, total }] = await started(page)
+    expect(offset).toBe(0)
+    expect(duration).toBe(total)
 })
 
 test.describe('recording', () => {

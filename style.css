@@ -13,12 +13,17 @@
     /* Size the board from the screen height so every built-in pad fits
        without scrolling: two wide pads, then rows of three squares. */
     --header-extra: 0px;
-    --room: calc(100dvh - 116px - var(--header-extra));
+    --loop: 0px;
+    --room: calc(100dvh - 116px - var(--header-extra) - var(--loop));
     --board: clamp(240px, var(--room) * 0.75, 900px);
 }
 
+:root:has(#loop:not([hidden])) {
+    --loop: 63px;
+}
+
 html {
-    scroll-padding-top: 80px;
+    scroll-padding-block: 80px;
 }
 
 body {
@@ -465,11 +470,88 @@ dialog form > button,
     background: white;
 }
 
-#stop {
+header button {
     flex: none;
     min-height: 44px;
     padding: 8px 18px;
     font-size: 18px;
+}
+
+header [aria-expanded="true"] {
+    background: var(--navy);
+    color: white;
+}
+
+/* Extra controls that stay in reach at the bottom of the screen. */
+footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -16px;
+}
+
+.bar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 16px;
+    border-top: 3px solid white;
+    background: var(--navy);
+    color: white;
+    font-size: 16px;
+}
+
+.bar button {
+    flex: none;
+    min-height: 44px;
+    padding: 6px 14px;
+    box-shadow: none;
+    font-size: 16px;
+}
+
+.bar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.bar button:focus-visible {
+    outline-color: var(--lit);
+}
+
+.bar p {
+    margin: 0;
+}
+
+#loop-record.recording {
+    background: #ff2d2d;
+    color: white;
+}
+
+#loop-timeline {
+    position: relative;
+    flex: 1;
+    min-width: 60px;
+    height: 44px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 15%);
+}
+
+#loop-timeline i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lit);
+    translate: -50% -50%;
+}
+
+#loop-playhead {
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: white;
 }
 
 .playing,
@@ -523,8 +605,30 @@ main button:where(:not(.remove)):active,
     }
 
     #volume {
-        flex-basis: 100%;
         order: 1;
+        flex: 1 1 0;
+    }
+
+    header button:not(#stop) {
+        order: 1;
+    }
+
+    h1 {
+        flex: 1 0 calc(100% - 120px);
+    }
+
+    .bar:not([hidden]) {
+        flex-wrap: wrap;
+    }
+
+    #loop-timeline {
+        order: 1;
+        flex-basis: 100%;
+        height: 32px;
+    }
+
+    :root:has(#loop:not([hidden])) {
+        --loop: 135px;
     }
 }
 
