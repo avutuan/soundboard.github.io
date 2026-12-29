@@ -5,6 +5,9 @@ import { test as base, expect } from '@playwright/test'
 
 export { expect }
 
+// Firefox logs this when a page is left while it is still loading sounds.
+const HARMLESS = ['Navigated away from page']
+
 // Every test also fails if the page logs an error it didn't expect.
 export const test = base.extend({
     allowedErrors: [[], { option: true }],
@@ -25,7 +28,7 @@ export const test = base.extend({
             if (message.type() === 'error') errors.push(message.text())
         })
         await use(page)
-        expect(errors.filter((text) => !allowedErrors.some((allowed) => text.includes(allowed)))).toEqual([])
+        expect(errors.filter((text) => ![...HARMLESS, ...allowedErrors].some((allowed) => text.includes(allowed)))).toEqual([])
     },
 })
 
