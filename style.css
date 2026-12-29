@@ -94,7 +94,7 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
-main button {
+main button:where(:not(.remove)) {
     position: relative;
     grid-column: span 2;
     box-sizing: border-box;
@@ -125,6 +125,146 @@ main img {
     inset: auto 0 8%;
     font-size: clamp(20px, 4vmin, 34px);
     line-height: 1.2;
+}
+
+/* Holds a pad the visitor added, plus the button that removes it. */
+.added {
+    position: relative;
+    grid-column: span 2;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.added [data-sound] {
+    display: block;
+    width: 100%;
+}
+
+.added [data-sound]:not(.playing) {
+    background: #e6007e;
+}
+
+/* Sized from the pad, so the longest name allowed still fits. */
+.added .caption {
+    inset-inline: 4%;
+    font-size: 14cqi;
+    -webkit-text-stroke-width: 0.15em;
+    overflow-wrap: anywhere;
+}
+
+.added .caption:only-child {
+    inset-block: 0;
+    display: grid;
+    align-content: center;
+}
+
+.remove {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 3px solid var(--navy);
+    box-shadow: none;
+    font-size: 20px;
+}
+
+main:not(.editing) .remove {
+    display: none;
+}
+
+#add {
+    border: 5px dashed white;
+    background: none;
+    box-shadow: none;
+    color: white;
+    font-size: clamp(96px, 28vmin, 200px);
+    line-height: 0;
+    /* The glyph sits low on its line. */
+    padding-bottom: 0.2em;
+}
+
+#edit {
+    align-self: center;
+    min-height: 44px;
+    margin-top: 24px;
+    padding: 8px 18px;
+    font-size: 18px;
+}
+
+dialog {
+    box-sizing: border-box;
+    width: min(100% - 32px, 400px);
+    padding: 20px;
+    border: 5px solid var(--navy);
+    border-radius: 8px;
+    color: var(--navy);
+    font-family: system-ui, sans-serif;
+}
+
+dialog::backdrop {
+    background: rgb(8 37 68 / 60%);
+}
+
+dialog h2 {
+    margin: 0;
+    font: 400 28px/1.2 Anton, Impact, sans-serif;
+}
+
+dialog p {
+    margin: 8px 0 0;
+}
+
+dialog label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 600;
+}
+
+dialog input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 4px;
+    /* Anything smaller makes iPhones zoom in on the field. */
+    font: 16px system-ui, sans-serif;
+}
+
+dialog input[type="text"] {
+    padding: 8px;
+    border: 2px solid var(--navy);
+    border-radius: 6px;
+}
+
+#add-error:not(:empty) {
+    margin-top: 16px;
+    color: #b00020;
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: 20px 0 var(--depth);
+}
+
+.actions button {
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 2px solid var(--navy);
+    font: 400 18px Anton, Impact, sans-serif;
+}
+
+.actions [type="submit"] {
+    background: var(--lit);
+}
+
+.actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 #volume:not([hidden]) {
@@ -204,7 +344,7 @@ main .playing {
     box-shadow: 0 2px 0 var(--navy), 0 0 0 4px var(--lit);
 }
 
-main button:active,
+main button:where(:not(.remove)):active,
 #stop:active {
     translate: 0 var(--depth);
     box-shadow: 0 0 0 var(--navy);
@@ -220,13 +360,14 @@ main button:active,
         grid-template-columns: 1fr 1fr;
     }
 
-    main button,
-    main .wide {
+    main button:where(:not(.remove)),
+    main .wide,
+    .added {
         grid-column: auto;
         aspect-ratio: 1;
     }
 
-    main button:first-child {
+    main > button:first-child {
         grid-column: 1 / -1;
         aspect-ratio: 3 / 2;
     }

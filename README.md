@@ -1,8 +1,11 @@
 # SoundBoard-Website
 Fun website with built-in sound pads: https://avutuan.github.io/soundboard.github.io/
 
-## Adding a pad
-Put the sound in `sounds/` and the picture in `pictures/`, then add a button inside `<main>` in `index.html`:
+## Sounds visitors add
+The "+" pad lets anyone add their own sounds. They are saved in that person's browser (IndexedDB, in `added.js`) and never uploaded, so nobody else sees them. Clearing the browser's data deletes them.
+
+## Adding a pad for everyone
+Put the sound in `sounds/` and the picture in `pictures/`, then add a button in `index.html`, above the "+" pad:
 
 ```html
 <button type="button" data-sound="sounds/new.mp3">

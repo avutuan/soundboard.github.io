@@ -10,6 +10,7 @@
     <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <script src="java.js" defer></script>
+    <script src="added.js" defer></script>
 </head>
 <body>
     <header>
@@ -49,6 +50,32 @@
         <button type="button" data-sound="sounds/a_ohhellnah.mp3">
             <img src="pictures/ohhellnahswag.gif" alt="Oh hell naw, swag version" width="220" height="220">
         </button>
+        <!-- Sounds the visitor added go here, before the "+" pad. -->
+        <button type="button" id="add" aria-label="Add a sound">+</button>
     </main>
+    <button type="button" id="edit" hidden>Edit</button>
+    <dialog id="add-dialog" aria-labelledby="add-title">
+        <form>
+            <h2 id="add-title">Add a sound</h2>
+            <p>Only you will see it. It's saved in this browser.</p>
+            <label>
+                Sound
+                <input type="file" name="sound" accept="audio/*" required>
+            </label>
+            <label>
+                Name
+                <input type="text" name="name" maxlength="30" autocomplete="off" required>
+            </label>
+            <label>
+                Picture (optional)
+                <input type="file" name="picture" accept="image/*">
+            </label>
+            <p id="add-error" role="alert"></p>
+            <div class="actions">
+                <button type="button" id="add-cancel">Cancel</button>
+                <button type="submit">Add</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>

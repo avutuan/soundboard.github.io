@@ -4,11 +4,11 @@ const sounds = []
 const volume = document.getElementById('volume')
 const slider = volume.querySelector('input')
 
-for (const pad of document.querySelectorAll('[data-sound]')) {
+function wirePad(pad) {
     const sound = new Audio()
     sound.preload = pad.dataset.preload ?? 'auto'
     sound.src = pad.dataset.sound
-    sounds.push({ sound, level: Number(pad.dataset.volume ?? 1) })
+    sounds.push({ pad, sound, level: Number(pad.dataset.volume ?? 1) })
 
     // The pad stays lit for as long as its sound is audible.
     sound.addEventListener('playing', () => pad.classList.add('playing'))
@@ -24,6 +24,8 @@ for (const pad of document.querySelectorAll('[data-sound]')) {
         })
     })
 }
+
+document.querySelectorAll('[data-sound]').forEach(wirePad)
 
 document.getElementById('stop').addEventListener('click', () => {
     for (const { sound } of sounds) {
