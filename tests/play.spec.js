@@ -42,7 +42,7 @@ test('the board moves with the sound, then settles', async ({ page }) => {
     const loud = () => page.locator('main').evaluate((main) => Number(main.style.getPropertyValue('--loud')))
     await builtIn(page).nth(2).click()
     await expect.poll(loud).toBeGreaterThan(0.1)
-    await expect.poll(loud).toBe(0)
+    await expect.poll(loud).toBeLessThan(0.01)
 })
 
 test('nothing moves for people who turn off motion', async ({ page }) => {

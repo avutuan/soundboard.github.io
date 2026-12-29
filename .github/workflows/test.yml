@@ -6,12 +6,17 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - { browser: chromium, os: ubuntu-latest }
+          - { browser: firefox, os: ubuntu-latest }
+          # Safari only exists on Apple systems, and WebKit on Linux can't play
+          # everything it can.
+          - { browser: webkit, os: macos-latest }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -20,8 +25,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      # Without a sound card, audio never starts in Firefox and WebKit.
+      # Without a sound card, audio never starts in Firefox.
       - name: Add a virtual sound card
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y pulseaudio
           pulseaudio --start --exit-idle-time=-1
