@@ -5,10 +5,10 @@ const pad = (page, name) => page.getByRole('button', { name, exact: true })
 test.beforeEach(({ page }) => page.goto('/'))
 
 test('a pad lights up while it is audible, then goes dark', async ({ page }) => {
-    await pad(page, 'Bruh').click()
-    await expect(pad(page, 'Bruh')).toHaveClass(/playing/)
+    await pad(page, 'Vine boom').click()
+    await expect(pad(page, 'Vine boom')).toHaveClass(/playing/)
     await expect.poll(() => loudness(page)).toBeGreaterThan(0.01)
-    await expect(pad(page, 'Bruh')).not.toHaveClass(/playing/)
+    await expect(pad(page, 'Vine boom')).not.toHaveClass(/playing/)
 })
 
 test('pads play together and "Stop all" silences them, streamed ones too', async ({ page }) => {
