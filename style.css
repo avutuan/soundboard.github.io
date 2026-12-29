@@ -288,6 +288,95 @@ dialog input[type="text"] {
     border-radius: 6px;
 }
 
+dialog form > button,
+#trim button {
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 6px 14px;
+    border: 2px solid var(--navy);
+    box-shadow: none;
+    font: 400 16px Anton, Impact, sans-serif;
+}
+
+#trim {
+    min-width: 0;
+    margin: 16px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+#trim legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+#trim div {
+    position: relative;
+    height: 64px;
+    margin-top: 4px;
+}
+
+/* Inset by half a handle, so handles line up with the waveform. */
+#trim canvas {
+    position: absolute;
+    left: 10px;
+    width: calc(100% - 20px);
+    height: 64px;
+}
+
+/* Two sliders on top of each other: only their handles can be grabbed. */
+#trim input {
+    position: absolute;
+    inset: 0;
+    height: 64px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    pointer-events: none;
+}
+
+#trim input::-webkit-slider-runnable-track {
+    height: 64px;
+}
+
+#trim input::-moz-range-track {
+    height: 64px;
+    background: none;
+}
+
+#trim input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 64px;
+    border: 2px solid var(--navy);
+    border-radius: 6px;
+    background: var(--lit);
+    pointer-events: auto;
+    cursor: ew-resize;
+}
+
+#trim input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 20px;
+    height: 64px;
+    border: 2px solid var(--navy);
+    border-radius: 6px;
+    background: var(--lit);
+    pointer-events: auto;
+    cursor: ew-resize;
+}
+
+#trim input:focus-visible {
+    border-radius: 6px;
+    outline: 3px solid var(--navy);
+    outline-offset: 2px;
+}
+
+#trim output {
+    margin-left: 8px;
+}
+
 #add-error:not(:empty) {
     margin-top: 16px;
     color: #b00020;

@@ -7,6 +7,8 @@ Each pad shows the key that plays it: 1 to 0, then Q, W, E and so on. Escape is 
 ## Sounds visitors add
 The "+" pad lets anyone add their own sounds. They are saved in that person's browser (IndexedDB, in `added.js`) and never uploaded, so nobody else sees them. Clearing the browser's data deletes them.
 
+The form can also record up to 30 seconds from the microphone (`record.js`) and trim a sound (`trim.js`). Trimming keeps the whole file and remembers which part to play.
+
 ## Adding a pad for everyone
 Put the sound in `sounds/` and the picture in `pictures/`, then add a button in `index.html`, above the "+" pad:
 

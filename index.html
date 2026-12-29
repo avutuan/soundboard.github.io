@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style.css">
     <script type="module" src="java.js"></script>
     <script type="module" src="added.js"></script>
+    <script type="module" src="record.js"></script>
     <script type="module" src="keys.js"></script>
     <script type="module" src="visuals.js"></script>
 </head>
@@ -77,6 +78,17 @@
                 Sound
                 <input type="file" name="sound" accept="audio/*" required>
             </label>
+            <button type="button" id="record">Record with microphone</button>
+            <fieldset id="trim" hidden>
+                <legend>Trim</legend>
+                <div>
+                    <canvas width="640" height="112"></canvas>
+                    <input type="range" id="trim-start" aria-label="Start" min="0" step="0.01">
+                    <input type="range" id="trim-end" aria-label="End" min="0" step="0.01">
+                </div>
+                <button type="button" id="trim-play">Play this part</button>
+                <output id="trim-length"></output>
+            </fieldset>
             <label>
                 Name
                 <input type="text" name="name" maxlength="30" autocomplete="off" required>

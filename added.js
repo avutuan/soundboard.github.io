@@ -1,6 +1,7 @@
 // Sounds visitors add for themselves. They live in this browser's IndexedDB
 // (localStorage is too small for audio) and are never uploaded anywhere.
 import { wirePad, unwirePad } from './java.js'
+import { showTrim, hideTrim, chosenPart } from './trim.js'
 
 const MAX_BYTES = 20 * 1024 * 1024
 // Bigger sounds are streamed, so they don't fill the memory once decoded.
@@ -38,7 +39,7 @@ async function store(mode, run) {
     }
 }
 
-function showPad({ id, name, sound, picture }) {
+function showPad({ id, name, sound, picture, start, end }) {
     const holder = document.createElement('div')
     holder.className = 'added'
 
@@ -66,7 +67,7 @@ function showPad({ id, name, sound, picture }) {
 
     holder.append(pad, remove)
     addPad.before(holder)
-    wirePad(pad, src, { stream: sound.size > STREAM_BYTES })
+    wirePad(pad, src, { start, end, stream: sound.size > STREAM_BYTES })
     editButton.hidden = false
 }
 
@@ -145,6 +146,7 @@ async function addSound() {
         name: form.elements.name.value.trim(),
         sound: form.elements.sound.files[0],
         picture: form.elements.picture.files[0],
+        ...chosenPart(),
     }
     const problem = await findProblem(entry)
     // Cancelled while the files were being checked.
@@ -181,6 +183,12 @@ addPad.addEventListener('click', () => {
     errorText.textContent = ''
     dialog.showModal()
 })
+form.elements.sound.addEventListener('change', () => {
+    const sound = form.elements.sound.files[0]
+    if (sound && sound.size <= MAX_BYTES) showTrim(sound)
+    else hideTrim()
+})
+dialog.addEventListener('close', hideTrim)
 document.getElementById('add-cancel').addEventListener('click', () => dialog.close())
 editButton.addEventListener('click', () => setEditing(!board.classList.contains('editing')))
 

@@ -11,6 +11,16 @@ export function usePlaybackMode() {
     if (navigator.audioSession) navigator.audioSession.type = 'playback'
 }
 usePlaybackMode()
+export function useMicrophoneMode() {
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'
+}
+
+// Low quality is plenty for drawing, and keeps long files small in memory.
+export async function readWave(blob) {
+    const bytes = await blob.arrayBuffer()
+    const buffer = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(bytes)
+    return { samples: buffer.getChannelData(0), duration: buffer.duration }
+}
 
 export const now = () => context.currentTime
 // How long after we play something it is actually heard, e.g. over Bluetooth.
