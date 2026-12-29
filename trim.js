@@ -18,17 +18,24 @@ let turn = 0
 export async function showTrim(sound) {
     hideTrim()
     const mine = ++turn
+    // Takes up its space right away, so the buttons below don't move later,
+    // just as someone presses one.
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+    lengthText.textContent = 'Reading the sound'
+    from.disabled = to.disabled = playButton.disabled = true
+    area.hidden = false
+
     const read = await readWave(sound).catch(() => undefined)
-    // Another file was picked meanwhile, or this one can't be drawn. It may
-    // still play, so it can be added whole.
-    if (mine !== turn || !read) return
+    if (mine !== turn) return // Another file was picked meanwhile.
+    // Can't be drawn. It may still play, so it can be added whole.
+    if (!read) return hideTrim()
 
     wave = read
     url = URL.createObjectURL(sound)
     from.max = to.max = Math.ceil(wave.duration * 100) / 100
     from.value = 0
     to.value = to.max
-    area.hidden = false
+    from.disabled = to.disabled = playButton.disabled = false
     draw()
 }
 

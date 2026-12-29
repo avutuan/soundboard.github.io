@@ -14,12 +14,17 @@
        without scrolling: two wide pads, then rows of three squares. */
     --header-extra: 0px;
     --loop: 0px;
-    --room: calc(100dvh - 116px - var(--header-extra) - var(--loop));
+    --room-bar: 0px;
+    --room: calc(100dvh - 116px - var(--header-extra) - var(--loop) - var(--room-bar));
     --board: clamp(240px, var(--room) * 0.75, 900px);
 }
 
 :root:has(#loop:not([hidden])) {
     --loop: 63px;
+}
+
+:root:has(#room:not([hidden])) {
+    --room-bar: 63px;
 }
 
 html {
@@ -30,7 +35,6 @@ body {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     min-height: 100dvh;
     margin: 0;
     padding: 0 16px 20px;
@@ -43,6 +47,13 @@ main {
     box-sizing: border-box;
     width: min(100%, var(--board));
     margin-inline: auto;
+}
+
+/* The spare height goes above the header and above the footer, which centers
+   the board and keeps the footer at the bottom. */
+header,
+footer {
+    margin-top: auto;
 }
 
 header {
@@ -294,6 +305,7 @@ dialog input[type="text"] {
 }
 
 dialog form > button,
+#room-start,
 #trim button {
     min-height: 44px;
     margin-top: 8px;
@@ -382,7 +394,7 @@ dialog form > button,
     margin-left: 8px;
 }
 
-#add-error:not(:empty) {
+.error:not(:empty) {
     margin-top: 16px;
     color: #b00020;
     font-weight: 600;
@@ -487,14 +499,18 @@ footer {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    margin: 0 -16px;
+    margin-inline: -16px;
+}
+
+footer:has(.bar:not([hidden])) {
+    margin-bottom: -20px;
 }
 
 .bar:not([hidden]) {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 60px;
     padding: 8px 16px;
     border-top: 3px solid white;
     background: var(--navy);
@@ -521,6 +537,84 @@ footer {
 
 .bar p {
     margin: 0;
+}
+
+#room p {
+    margin-right: auto;
+}
+
+#room label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+}
+
+#room input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+body:not(.guest) #room-leave,
+.guest :is(.host, #add, .added, #edit, #volume, #stop, #loop-open, #loop, #room-open) {
+    display: none;
+}
+
+/* A phone in a room makes no sound itself, so its pads flash instead. */
+main .sent {
+    border-color: var(--lit);
+    box-shadow: 0 2px 0 var(--navy), 0 0 0 4px var(--lit);
+}
+
+#room-qr {
+    margin-top: 12px;
+}
+
+#room-qr svg {
+    display: block;
+    width: min(100%, 60dvh - 80px);
+    margin-inline: auto;
+}
+
+#room-code {
+    font: 400 56px/1.2 Anton, Impact, sans-serif;
+    letter-spacing: 0.15em;
+    text-align: center;
+}
+
+#room-join input {
+    text-transform: uppercase;
+}
+
+/* Who pressed a pad, floating up from it. */
+.presser {
+    position: fixed;
+    z-index: 3;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: white;
+    font-size: clamp(18px, 4vmin, 36px);
+    white-space: nowrap;
+    pointer-events: none;
+    translate: -50% -50%;
+    animation: presser 1.4s ease-out forwards;
+}
+
+@keyframes presser {
+    from {
+        opacity: 1;
+    }
+
+    60% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-90px);
+    }
 }
 
 #loop-record.recording {
@@ -621,6 +715,23 @@ main button:where(:not(.remove)):active,
         flex-wrap: wrap;
     }
 
+    #room p {
+        flex: 1 1 100%;
+    }
+
+    .guest #room p {
+        flex: 1 1 0;
+    }
+
+    :root:has(#room:not([hidden])) {
+        --room-bar: 95px;
+    }
+
+    :root:has(.guest) {
+        --header-extra: 0px;
+        --room-bar: 63px;
+    }
+
     #loop-timeline {
         order: 1;
         flex-basis: 100%;
@@ -635,5 +746,15 @@ main button:where(:not(.remove)):active,
 @media (prefers-reduced-motion: reduce) {
     button {
         transition: none;
+    }
+
+    @keyframes presser {
+        from {
+            opacity: 1;
+        }
+
+        to {
+            opacity: 0;
+        }
     }
 }

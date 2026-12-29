@@ -13,6 +13,7 @@
     <script type="module" src="added.js"></script>
     <script type="module" src="record.js"></script>
     <script type="module" src="loop.js"></script>
+    <script type="module" src="room.js"></script>
     <script type="module" src="keys.js"></script>
     <script type="module" src="visuals.js"></script>
 </head>
@@ -25,6 +26,7 @@
             <input type="range" min="0" max="100" value="100">
         </label>
         <button type="button" id="loop-open" aria-controls="loop" aria-expanded="false">Loop</button>
+        <button type="button" id="room-open">Room</button>
         <button type="button" id="stop">Stop all</button>
     </header>
     <main>
@@ -99,14 +101,61 @@
                 Picture (optional)
                 <input type="file" name="picture" accept="image/*">
             </label>
-            <p id="add-error" role="alert"></p>
+            <p id="add-error" class="error" role="alert"></p>
             <div class="actions">
                 <button type="button" id="add-cancel">Cancel</button>
                 <button type="submit">Add</button>
             </div>
         </form>
     </dialog>
+    <dialog id="room-dialog" aria-labelledby="room-title">
+        <h2 id="room-title">Play together</h2>
+        <div id="room-lobby">
+            <p>This screen plays the sounds. Everyone who joins gets the pads on their phone.</p>
+            <button type="button" id="room-start">Start a room</button>
+            <form id="room-join">
+                <label>
+                    Or join one with its code
+                    <input type="text" name="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                </label>
+                <div class="actions">
+                    <button type="button" class="room-done">Cancel</button>
+                    <button type="submit">Join</button>
+                </div>
+            </form>
+            <p id="room-error" class="error" role="alert"></p>
+        </div>
+        <div id="room-invite" hidden>
+            <p>Scan this with your phone.</p>
+            <div id="room-qr" role="img" aria-label="QR code that opens this room"></div>
+            <p>Or go to <b id="room-link"></b>, press Room and type:</p>
+            <p id="room-code"></p>
+            <div class="actions">
+                <button type="button" class="room-done">Done</button>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="name-dialog" aria-labelledby="name-title">
+        <form id="name-form" method="dialog">
+            <h2 id="name-title">You're joining a room</h2>
+            <p>Your presses play on the big screen, with your name.</p>
+            <label>
+                Your name
+                <input type="text" name="name" maxlength="16" autocomplete="nickname">
+            </label>
+            <div class="actions">
+                <button type="submit">Join</button>
+            </div>
+        </form>
+    </dialog>
     <footer>
+        <section id="room" class="bar" aria-label="Room" hidden>
+            <p id="room-status" role="status"></p>
+            <label class="host"><input type="checkbox" id="room-names" checked> Names</label>
+            <button type="button" class="host" id="room-show">Show code</button>
+            <button type="button" class="host" id="room-close">Close room</button>
+            <button type="button" id="room-leave">Leave</button>
+        </section>
         <section id="loop" class="bar" aria-label="Loop maker" hidden>
             <button type="button" id="loop-record">Record</button>
             <button type="button" id="loop-play">Play</button>

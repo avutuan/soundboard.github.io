@@ -37,9 +37,27 @@ test('the part can be heard before saving, and stops when the form closes', asyn
     await expect(page.locator('#trim-play')).toHaveText('Play this part')
 })
 
+test('the buttons stay put while the waveform loads', async ({ page }) => {
+    await page.evaluate(() => {
+        const decode = OfflineAudioContext.prototype.decodeAudioData
+        OfflineAudioContext.prototype.decodeAudioData = async function (bytes) {
+            await new Promise((resolve) => { window.finishReading = resolve })
+            return decode.call(this, bytes)
+        }
+    })
+    await fillForm(page)
+    const add = page.locator('#add-dialog [type=submit]')
+    await expect(page.locator('#trim-length')).toHaveText(/Reading/)
+    const before = await add.boundingBox()
+    await page.waitForFunction(() => window.finishReading)
+    await page.evaluate(() => window.finishReading())
+    await expect(page.locator('#trim-length')).toHaveText(/ s$/)
+    expect(await add.boundingBox()).toEqual(before)
+})
+
 test('the start and end cannot cross', async ({ page }) => {
     await fillForm(page)
-    await expect(page.locator('#trim')).toBeVisible()
+    await expect(page.locator('#trim-end')).toBeEnabled()
     await page.locator('#trim-end').fill('2')
     await page.locator('#trim-start').fill('3')
     await expect(page.locator('#trim-start')).toHaveValue('1.9')
@@ -47,7 +65,7 @@ test('the start and end cannot cross', async ({ page }) => {
 
 test('both handles can be dragged', async ({ page }) => {
     await fillForm(page)
-    await expect(page.locator('#trim')).toBeVisible()
+    await expect(page.locator('#trim-end')).toBeEnabled()
     const box = await page.locator('#trim-end').boundingBox()
     const y = box.y + box.height / 2
     for (const [grab, drop] of [[box.x + box.width - 10, 0.75], [box.x + 10, 0.25]]) {
