@@ -1,6 +1,9 @@
 # SoundBoard-Website
 Fun website with built-in sound pads: https://avutuan.github.io/soundboard.github.io/
 
+## Keyboard
+Each pad shows the key that plays it: 1 to 0, then Q, W, E and so on. Escape is "Stop all".
+
 ## Sounds visitors add
 The "+" pad lets anyone add their own sounds. They are saved in that person's browser (IndexedDB, in `added.js`) and never uploaded, so nobody else sees them. Clearing the browser's data deletes them.
 
@@ -13,9 +16,11 @@ Put the sound in `sounds/` and the picture in `pictures/`, then add a button in 
 </button>
 ```
 
-Optional on the button: `data-volume="0.8"` (0 to 1), and `data-stream` for long files (over a minute or so), which then load only when pressed. Add `class="wide"` for a widescreen picture.
+Optional on the button: `data-volume="0.8"` (0 to 1), and `data-stream` for long files (over a minute or so), which then load only when pressed. Add `class="wide"` for a widescreen picture. For a pad without a picture, copy the "Air horn" button, which uses an emoji.
 
 If the picture is animated, a still version for people who turn off motion goes in `pictures/still/`; copy the `<picture>` block from an existing pad.
+
+The air horn, rimshot and sad trombone were synthesized for this project, so they are free of anyone else's rights. The other sounds and pictures are memes from around the internet.
 
 The font is [Anton](https://github.com/googlefonts/AntonFont), under the license in `fonts/anton-LICENSE.txt`.
 
