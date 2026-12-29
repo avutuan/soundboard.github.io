@@ -135,12 +135,12 @@ main img {
     container-type: inline-size;
 }
 
-.added [data-sound] {
+.added .pad {
     display: block;
     width: 100%;
 }
 
-.added [data-sound]:not(.playing) {
+.added .pad:not(.playing) {
     background: #e6007e;
 }
 
@@ -267,7 +267,7 @@ dialog input[type="text"] {
     cursor: wait;
 }
 
-#volume:not([hidden]) {
+#volume {
     display: flex;
     flex: 0 1 280px;
     align-items: center;
@@ -375,7 +375,7 @@ main button:where(:not(.remove)):active,
 
 /* No room beside the title on phones: the slider gets its own row. */
 @media (max-width: 559px) {
-    :root:has(#volume:not([hidden])) {
+    :root {
         --header-extra: 50px;
     }
 
@@ -384,7 +384,7 @@ main button:where(:not(.remove)):active,
         row-gap: 6px;
     }
 
-    #volume:not([hidden]) {
+    #volume {
         flex-basis: 100%;
         order: 1;
     }

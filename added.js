@@ -1,6 +1,10 @@
 // Sounds visitors add for themselves. They live in this browser's IndexedDB
 // (localStorage is too small for audio) and are never uploaded anywhere.
+import { wirePad, unwirePad } from './java.js'
+
 const MAX_BYTES = 20 * 1024 * 1024
+// Bigger sounds are streamed, so they don't fill the memory once decoded.
+const STREAM_BYTES = 1.5 * 1024 * 1024
 const board = document.querySelector('main')
 const addPad = document.getElementById('add')
 const editButton = document.getElementById('edit')
@@ -40,7 +44,8 @@ function showPad({ id, name, sound, picture }) {
 
     const pad = document.createElement('button')
     pad.type = 'button'
-    pad.dataset.sound = URL.createObjectURL(sound)
+    pad.className = 'pad'
+    const src = URL.createObjectURL(sound)
     if (picture) {
         const image = document.createElement('img')
         image.src = URL.createObjectURL(picture)
@@ -57,16 +62,15 @@ function showPad({ id, name, sound, picture }) {
     remove.className = 'remove'
     remove.textContent = '✕'
     remove.ariaLabel = `Remove ${name}`
-    remove.addEventListener('click', () => removePad(id, name, holder))
+    remove.addEventListener('click', () => removePad(id, name, holder, src))
 
     holder.append(pad, remove)
     addPad.before(holder)
-    wirePad(pad)
-    applyVolume()
+    wirePad(pad, src, { stream: sound.size > STREAM_BYTES })
     editButton.hidden = false
 }
 
-async function removePad(id, name, holder) {
+async function removePad(id, name, holder, src) {
     if (!confirm(`Remove "${name}"? This can't be undone.`)) return
     try {
         await store('readwrite', (sounds) => sounds.delete(id))
@@ -76,12 +80,9 @@ async function removePad(id, name, holder) {
         return
     }
 
-    const pad = holder.querySelector('[data-sound]')
-    const index = sounds.findIndex((entry) => entry.pad === pad)
-    sounds[index].sound.pause()
-    sounds.splice(index, 1)
-    URL.revokeObjectURL(pad.dataset.sound)
-    const image = pad.querySelector('img')
+    unwirePad(holder.querySelector('.pad'))
+    URL.revokeObjectURL(src)
+    const image = holder.querySelector('img')
     if (image) URL.revokeObjectURL(image.src)
     holder.remove()
 

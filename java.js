@@ -1,52 +1,60 @@
-// Each pad owns one Audio element: pressing it again restarts the sound
-// instead of stacking another copy, and "Stop" can reach every sound.
-const sounds = []
-const volume = document.getElementById('volume')
-const slider = volume.querySelector('input')
+// The board: pads, what happens when one is pressed, volume and "Stop all".
+import { Voice, setVolume } from './audio.js'
 
-function wirePad(pad) {
-    const sound = new Audio()
-    sound.preload = pad.dataset.preload ?? 'auto'
-    sound.src = pad.dataset.sound
-    sounds.push({ pad, sound, level: Number(pad.dataset.volume ?? 1) })
+// Every pad on the board and the sound it plays, in no particular order.
+export const voices = new Map()
 
+// Tells the other features what is going on:
+//   'press' (detail: pad)  someone pressed a pad
+//   'sound'                a pad started sounding
+//   'stop'                 "Stop all" was used
+export const events = new EventTarget()
+
+export function press(pad) {
+    voices.get(pad).play().catch((error) => {
+        console.error(`Could not play "${pad.textContent.trim() || pad.dataset.sound}"`, error)
+    })
+    events.dispatchEvent(new CustomEvent('press', { detail: pad }))
+}
+
+// A phone that has joined a room sends its presses to the big screen instead.
+let handlePress = press
+export function sendPressesTo(handler) {
+    handlePress = handler
+}
+
+export function wirePad(pad, src, options) {
+    const voice = new Voice(src, options)
+    voices.set(pad, voice)
     // The pad stays lit for as long as its sound is audible.
-    sound.addEventListener('playing', () => pad.classList.add('playing'))
-    for (const event of ['pause', 'ended']) {
-        sound.addEventListener(event, () => pad.classList.remove('playing'))
+    voice.onstart = () => {
+        pad.classList.add('playing')
+        events.dispatchEvent(new Event('sound'))
     }
+    voice.onend = () => pad.classList.remove('playing')
+    pad.addEventListener('click', () => handlePress(pad))
+}
 
-    pad.addEventListener('click', () => {
-        sound.currentTime = 0
-        sound.play().catch((error) => {
-            // AbortError just means Stop was pressed while the sound was loading.
-            if (error.name !== 'AbortError') console.error(`Could not play ${pad.dataset.sound}`, error)
-        })
+export function unwirePad(pad) {
+    voices.get(pad).stop()
+    voices.delete(pad)
+}
+
+for (const pad of document.querySelectorAll('[data-sound]')) {
+    wirePad(pad, pad.dataset.sound, {
+        level: Number(pad.dataset.volume ?? 1),
+        stream: 'stream' in pad.dataset,
     })
 }
 
-document.querySelectorAll('[data-sound]').forEach(wirePad)
-
-document.getElementById('stop').addEventListener('click', () => {
-    for (const { sound } of sounds) {
-        sound.pause()
-        sound.currentTime = 0
-    }
-})
+export function stopAll() {
+    for (const voice of voices.values()) voice.stop()
+    events.dispatchEvent(new Event('stop'))
+}
+document.getElementById('stop').addEventListener('click', stopAll)
 
 // The slider scales each pad's own level, so quieter pads stay quieter.
-function applyVolume() {
-    for (const { sound, level } of sounds) {
-        sound.volume = level * slider.value / 100
-    }
-}
-slider.addEventListener('input', applyVolume)
-applyVolume()
-
-// iPhones and iPads ignore volume set by a page, so only show the slider where
-// it works. iOS can report the new value until the next tick, hence the timeout.
-const probe = new Audio()
-probe.volume = 0.5
-setTimeout(() => {
-    volume.hidden = probe.volume !== 0.5
-})
+const slider = document.querySelector('#volume input')
+slider.addEventListener('input', () => setVolume(slider.value / 100))
+// Browsers can restore the slider's last position when the page reloads.
+setVolume(slider.value / 100)

@@ -1,0 +1,56 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test as base, expect } from '@playwright/test'
+
+export { expect }
+
+// Every test also fails if the page logs an error it didn't expect.
+export const test = base.extend({
+    allowedErrors: [[], { option: true }],
+    // WebKit can't save files in a private window, which is what tests get by
+    // default, so give it a normal profile.
+    context: async ({ context, playwright, browserName, baseURL, viewport }, use) => {
+        if (browserName !== 'webkit') return use(context)
+        const profile = mkdtempSync(join(tmpdir(), 'soundboard-'))
+        const persistent = await playwright.webkit.launchPersistentContext(profile, { baseURL, viewport })
+        await use(persistent)
+        await persistent.close()
+        rmSync(profile, { recursive: true, force: true })
+    },
+    page: async ({ page, allowedErrors }, use) => {
+        const errors = []
+        page.on('pageerror', (error) => errors.push(String(error)))
+        page.on('console', (message) => {
+            if (message.type() === 'error') errors.push(message.text())
+        })
+        await use(page)
+        expect(errors.filter((text) => !allowedErrors.some((allowed) => text.includes(allowed)))).toEqual([])
+    },
+})
+
+export const file = (name, mimeType, buffer) => ({ name, mimeType, buffer })
+export const mp3 = file('clip.mp3', 'audio/mpeg', readFileSync('sounds/ohhellnah.mp3'))
+export const picture = file('bruh.webp', 'image/webp', readFileSync('pictures/bruh.webp'))
+
+export async function fillForm(page, { sound = mp3, name = 'Mine', picture } = {}) {
+    if (!await page.locator('#add-dialog').isVisible()) await page.locator('#add').click()
+    await page.locator('[name=sound]').setInputFiles(sound)
+    await page.locator('#add-dialog [name=name]').fill(name)
+    if (picture) await page.locator('[name=picture]').setInputFiles(picture)
+}
+
+export async function addSound(page, options) {
+    const before = await page.locator('.added').count()
+    await fillForm(page, options)
+    await page.locator('#add-dialog [type=submit]').click()
+    await expect(page.locator('.added')).toHaveCount(before + 1)
+}
+
+// How loud the page is right now, from 0 to 1.
+export const loudness = (page) => page.evaluate(async () => {
+    const { analyser } = await import('/audio.js')
+    const samples = new Float32Array(analyser.fftSize)
+    analyser.getFloatTimeDomainData(samples)
+    return Math.max(...samples.map(Math.abs))
+})
