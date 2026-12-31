@@ -62,8 +62,10 @@ function join(room) {
     bar.hidden = false
     status.textContent = `Joining room ${code}`
     sendPressesTo((pad) => {
-        if (!connection?.open) return
-        connection.send({ pad: soundName(pad) })
+        const name = soundName(pad)
+        // Keys still reach the visitor's own pads, which rooms leave out.
+        if (!name || !connection?.open) return
+        connection.send({ pad: name })
         pad.classList.add('sent')
         setTimeout(() => pad.classList.remove('sent'), 200)
     })
