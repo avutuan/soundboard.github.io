@@ -1,7 +1,7 @@
 // Records from the microphone straight into the form's "Sound" field, so a
 // recording is checked, trimmed and saved exactly like a chosen file.
-import { usePlaybackMode, useMicrophoneMode } from './audio.js'
-import { stopAll } from './java.js'
+import { usePlaybackMode, useMicrophoneMode } from '../audio.js'
+import { stopAll } from '../board/board.js'
 
 const LONGEST_SECONDS = 30
 const dialog = document.getElementById('add-dialog')
@@ -9,10 +9,13 @@ const button = document.getElementById('record')
 const input = dialog.querySelector('[name=sound]')
 const errorText = document.getElementById('add-error')
 let recorder
+let timesClosed = 0
 
 button.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder)
 
 async function start() {
+    const before = timesClosed
+    const cancelled = () => !dialog.open || timesClosed !== before
     errorText.textContent = ''
     stopAll() // Otherwise the microphone picks up the board.
     useMicrophoneMode()
@@ -22,6 +25,7 @@ async function start() {
     } catch (error) {
         usePlaybackMode()
         console.warn('No microphone', error)
+        if (cancelled()) return
         errorText.textContent = 'The microphone is blocked or missing. Allow it in the browser, then try again.'
         return
     }
@@ -29,8 +33,9 @@ async function start() {
         microphone.getTracks().forEach((track) => track.stop())
         usePlaybackMode()
     }
-    // The form was closed while the browser was asking for permission.
-    if (!dialog.open) return release()
+    // The form was closed while the browser was asking for permission. It may be
+    // open again by now.
+    if (cancelled()) return release()
 
     const parts = []
     const mine = recorder = new MediaRecorder(microphone)
@@ -47,7 +52,7 @@ async function start() {
         release()
         recorder = undefined
         button.textContent = 'Record with microphone'
-        if (!dialog.open) return
+        if (cancelled()) return
         const files = new DataTransfer()
         const type = mine.mimeType || 'audio/webm'
         files.items.add(new File(parts, `Recording.${type.includes('mp4') ? 'm4a' : 'webm'}`, { type }))
@@ -68,4 +73,7 @@ button.addEventListener('click', async () => {
     await start()
     button.disabled = false
 })
-dialog.addEventListener('close', stop)
+dialog.addEventListener('close', () => {
+    timesClosed++
+    stop()
+})

@@ -127,6 +127,31 @@ test.describe('recording', () => {
         await expect(page.locator('#trim')).toBeHidden()
     })
 
+    test('allowing the microphone after cancelling does not record in the reopened form', async ({ page }) => {
+        await page.evaluate(fakeMicrophone)
+        await page.evaluate(() => {
+            const ask = MediaDevices.prototype.getUserMedia
+            MediaDevices.prototype.getUserMedia = async function () {
+                await new Promise((resolve) => { window.allow = resolve })
+                return ask.call(this)
+            }
+        })
+        const record = page.locator('#record')
+        await page.locator('#add').click()
+        await record.click()
+        await page.waitForFunction(() => window.allow)
+        await page.locator('#add-cancel').click()
+        await page.locator('#add').click()
+        await page.evaluate(() => window.allow())
+        await expect(record).toBeEnabled()
+        await expect(record).toHaveText('Record with microphone')
+        expect(await page.evaluate(() => microphone.getTracks()[0].readyState)).toBe('ended')
+
+        await record.click()
+        await page.evaluate(() => window.allow())
+        await expect(record).toHaveText(/Stop recording/)
+    })
+
     test('says so when the microphone is blocked', async ({ page }) => {
         await page.evaluate(() => {
             MediaDevices.prototype.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError') }

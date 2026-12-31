@@ -1,6 +1,6 @@
-// Sounds visitors add for themselves. They live in this browser's IndexedDB
-// (localStorage is too small for audio) and are never uploaded anywhere.
-import { wirePad, unwirePad } from './java.js'
+// Sounds visitors add for themselves: the form, and their pads on the board.
+import { wirePad, unwirePad } from '../board/board.js'
+import { loadSounds, saveSound, deleteSound } from './saved-sounds.js'
 import { showTrim, hideTrim, chosenPart } from './trim.js'
 
 const MAX_BYTES = 20 * 1024 * 1024
@@ -11,33 +11,13 @@ const addPad = document.getElementById('add')
 const editButton = document.getElementById('edit')
 const dialog = document.getElementById('add-dialog')
 const form = dialog.querySelector('form')
+const submitButton = form.querySelector('[type="submit"]')
 const errorText = document.getElementById('add-error')
 
-function openDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open('soundboard', 1)
-        request.onupgradeneeded = () => {
-            request.result.createObjectStore('sounds', { keyPath: 'id', autoIncrement: true })
-        }
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-    })
-}
-
-// Runs one request on the store, and resolves once it is safely on disk.
-async function store(mode, run) {
-    const database = await openDatabase()
-    try {
-        return await new Promise((resolve, reject) => {
-            const transaction = database.transaction('sounds', mode)
-            const request = run(transaction.objectStore('sounds'))
-            transaction.oncomplete = () => resolve(request.result)
-            transaction.onabort = () => reject(transaction.error)
-        })
-    } finally {
-        database.close()
-    }
-}
+// Counts how often the form was opened. Checking a file can take a while, and by
+// then the visitor may have cancelled, or even opened the form again.
+let visit = 0
+const stillOpen = (mine) => dialog.open && mine === visit
 
 function showPad({ id, name, sound, picture, start, end }) {
     const holder = document.createElement('div')
@@ -74,7 +54,7 @@ function showPad({ id, name, sound, picture, start, end }) {
 async function removePad(id, name, holder, src) {
     if (!confirm(`Remove "${name}"? This can't be undone.`)) return
     try {
-        await store('readwrite', (sounds) => sounds.delete(id))
+        await deleteSound(id)
     } catch (error) {
         console.error(`Could not remove ${name}`, error)
         alert(`Could not remove "${name}". Please try again.`)
@@ -142,6 +122,7 @@ async function findProblem({ name, sound, picture }) {
 }
 
 async function addSound() {
+    const mine = visit
     const entry = {
         name: form.elements.name.value.trim(),
         sound: form.elements.sound.files[0],
@@ -149,18 +130,21 @@ async function addSound() {
         ...chosenPart(),
     }
     const problem = await findProblem(entry)
-    // Cancelled while the files were being checked.
-    if (!dialog.open) return
+    if (!stillOpen(mine)) return
     if (problem) {
         errorText.textContent = problem
         return
     }
 
     try {
-        entry.id = await store('readwrite', (sounds) => sounds.add(entry))
+        entry.id = await saveSound(entry)
     } catch (error) {
         console.error('Could not save the sound', error)
-        errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
+        if (stillOpen(mine)) errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
+        return
+    }
+    if (!stillOpen(mine)) {
+        await deleteSound(entry.id).catch((error) => console.error('Could not remove the cancelled sound', error))
         return
     }
     showPad(entry)
@@ -171,15 +155,17 @@ async function addSound() {
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault()
-    const submit = form.querySelector('[type="submit"]')
-    submit.disabled = true
+    const mine = visit
+    submitButton.disabled = true
     errorText.textContent = ''
     await addSound()
-    submit.disabled = false
+    if (mine === visit) submitButton.disabled = false
 })
 
 addPad.addEventListener('click', () => {
+    visit++
     form.reset()
+    submitButton.disabled = false
     errorText.textContent = ''
     dialog.showModal()
 })
@@ -192,6 +178,6 @@ dialog.addEventListener('close', hideTrim)
 document.getElementById('add-cancel').addEventListener('click', () => dialog.close())
 editButton.addEventListener('click', () => setEditing(!board.classList.contains('editing')))
 
-store('readonly', (sounds) => sounds.getAll())
+loadSounds()
     .then((entries) => entries.forEach(showPad))
     .catch((error) => console.error('Could not load the added sounds', error))

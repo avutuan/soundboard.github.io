@@ -1,6 +1,4 @@
-import { test, expect, addSound, lowestPad, started, watchAudio } from './helpers.js'
-
-const pad = (page, name) => page.getByRole('button', { name, exact: true })
+import { test, expect, addSound, fitsWidth, lowestPad, pad, started, watchAudio } from './helpers.js'
 
 test('presses repeat, a layer joins them, and undo takes it away', async ({ page }) => {
     await watchAudio(page)
@@ -91,7 +89,7 @@ test('the loop bar leaves the pads reachable', async ({ page }) => {
     for (const [width, height] of [[1366, 650], [667, 375], [390, 664]]) {
         await page.setViewportSize({ width, height })
         expect(await lowestPad(page), `${width}x${height}`).toBeLessThanOrEqual((await page.locator('#loop').boundingBox()).y)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        expect(await fitsWidth(page)).toBe(true)
         await page.screenshot({ path: `test-results/loop-${width}.png` })
     }
 })

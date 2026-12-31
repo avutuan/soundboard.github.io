@@ -1,4 +1,4 @@
-import { test, expect, addSound, fillForm, file, mp3, picture } from './helpers.js'
+import { test, expect, addSound, fillForm, file, fitsWidth, mp3, picture } from './helpers.js'
 
 test.beforeEach(({ page }) => page.goto('/'))
 
@@ -25,7 +25,7 @@ test('names are shown as text, and the longest one fits its pad', async ({ page 
         const caption = await page.locator('.added .caption').last().boundingBox()
         expect(caption.y).toBeGreaterThanOrEqual(pad.y)
         expect(caption.y + caption.height).toBeLessThanOrEqual(pad.y + pad.height)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        expect(await fitsWidth(page)).toBe(true)
     }
 })
 
@@ -56,6 +56,56 @@ test.describe('when the browser is out of space', () => {
         await page.locator('#add-dialog [type=submit]').click()
         await expect(page.locator('#add-error')).toHaveText(/couldn't save/)
         await expect(page.locator('.added')).toHaveCount(0)
+    })
+})
+
+test('a sound cancelled while it is being saved is not kept', async ({ page }) => {
+    await page.evaluate(() => {
+        const add = IDBObjectStore.prototype.add
+        IDBObjectStore.prototype.add = function (entry) {
+            document.getElementById('add-cancel').click()
+            return add.call(this, entry)
+        }
+    })
+    await fillForm(page)
+    await page.locator('#add-dialog [type=submit]').click()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.added')).toHaveCount(0)
+    await page.reload()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.added')).toHaveCount(0)
+})
+
+test.describe('a sound cancelled while it is still being checked', () => {
+    const submit = (page) => page.locator('#add-dialog [type=submit]')
+
+    test.beforeEach(async ({ page }) => {
+        await page.evaluate(() => {
+            const decode = HTMLImageElement.prototype.decode
+            HTMLImageElement.prototype.decode = async function () {
+                await new Promise((resolve) => { window.finishCheck = resolve })
+                return decode.call(this)
+            }
+        })
+        await fillForm(page, { name: 'Cancelled', picture })
+        await submit(page).click()
+        await page.waitForFunction(() => window.finishCheck)
+        await page.locator('#add-cancel').click()
+        await fillForm(page, { name: 'Next' })
+    })
+
+    test('is not added, and leaves the reopened form alone', async ({ page }) => {
+        await page.evaluate(() => window.finishCheck())
+        await page.waitForTimeout(300)
+        await expect(page.locator('.added')).toHaveCount(0)
+        await expect(page.locator('#add-dialog [name=name]')).toHaveValue('Next')
+        await submit(page).click()
+        await expect(page.locator('.added .caption')).toHaveText(['Next'])
+    })
+
+    test('does not hold up the next one', async ({ page }) => {
+        await submit(page).click({ timeout: 3000 })
+        await expect(page.locator('.added .caption')).toHaveText(['Next'])
     })
 })
 

@@ -33,8 +33,8 @@ export const test = base.extend({
 })
 
 export const file = (name, mimeType, buffer) => ({ name, mimeType, buffer })
-export const mp3 = file('clip.mp3', 'audio/mpeg', readFileSync('sounds/ohhellnah.mp3'))
-export const picture = file('bruh.webp', 'image/webp', readFileSync('pictures/bruh.webp'))
+export const mp3 = file('clip.mp3', 'audio/mpeg', readFileSync('assets/sounds/ohhellnah.mp3'))
+export const picture = file('bruh.webp', 'image/webp', readFileSync('assets/pictures/bruh.webp'))
 
 export async function fillForm(page, { sound = mp3, name = 'Mine', picture } = {}) {
     if (!await page.locator('#add-dialog').isVisible()) await page.locator('#add').click()
@@ -52,7 +52,7 @@ export async function addSound(page, options) {
 
 // How loud the page is right now, from 0 to 1.
 export const loudness = (page) => page.evaluate(async () => {
-    const { analyser } = await import('/audio.js')
+    const { analyser } = await import('/js/audio.js')
     const samples = new Float32Array(analyser.fftSize)
     analyser.getFloatTimeDomainData(samples)
     return Math.max(...samples.map(Math.abs))
@@ -70,6 +70,11 @@ export const watchAudio = (page) => page.addInitScript(() => {
     }
 })
 export const started = (page) => page.evaluate(() => window.started)
+
+export const pad = (page, name) => page.getByRole('button', { name, exact: true })
+
+// False when the page can be scrolled sideways.
+export const fitsWidth = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
 
 // Where the last built-in pad ends, in pixels from the top of the screen.
 export const lowestPad = (page) => page.locator('main > [data-sound]')

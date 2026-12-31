@@ -1,7 +1,8 @@
 // The loop maker: record presses, hear them back over and over, add layers on
 // top. A loop made of built-in sounds can be shared as a link.
 import { now, outputDelay, wake } from './audio.js'
-import { voices, events } from './java.js'
+import { voices, events } from './board/board.js'
+import { builtInPads, soundName } from './board/built-in.js'
 
 const LONGEST = 60
 const SHORTEST = 0.3
@@ -31,12 +32,23 @@ let firstPress // The first recording is timed with performance.now(), because t
 let scheduledTo
 let timer
 
-const idOf = (pad) => pad.dataset.sound?.match(/([^/]+)\.\w+$/)[1]
 const sinceFirstPress = () => (performance.now() - firstPress) / 1000
-const layerCount = () => new Set(hits.map((hit) => hit.layer)).size
 
-function render(message) {
-    recordButton.textContent = recording ? (length ? 'Done' : 'Finish loop') : (length ? 'Add layer' : 'Record')
+function recordLabel() {
+    if (recording) return length ? 'Done' : 'Finish loop'
+    return length ? 'Add layer' : 'Record'
+}
+
+function describe() {
+    if (recording && length) return 'Play along to add a layer.'
+    if (recording) return hits.length ? 'Recording. Press "Finish loop" on the beat.' : 'Press a pad to start.'
+    if (!length) return 'Record your presses and they repeat.'
+    const layers = new Set(hits.map((hit) => hit.layer)).size
+    return `${length.toFixed(1)} s, ${layers} ${layers === 1 ? 'layer' : 'layers'}`
+}
+
+function render(message = describe()) {
+    recordButton.textContent = recordLabel()
     recordButton.classList.toggle('recording', recording)
     playButton.textContent = playing ? 'Stop' : 'Play'
     playButton.disabled = shareButton.disabled = !length
@@ -50,11 +62,7 @@ function render(message) {
         timeline.append(mark)
     }
 
-    if (message) status.textContent = message
-    else if (recording && !length) status.textContent = hits.length ? 'Recording. Press "Finish loop" on the beat.' : 'Press a pad to start.'
-    else if (recording) status.textContent = 'Play along to add a layer.'
-    else if (length) status.textContent = `${length.toFixed(1)} s, ${layerCount()} ${layerCount() === 1 ? 'layer' : 'layers'}`
-    else status.textContent = 'Record your presses and they repeat.'
+    status.textContent = message
 }
 
 function schedule() {
@@ -180,9 +188,9 @@ function show(open) {
 // Links look like #loop=2000.bruh-0.vineboom-500: the length, then each pad and
 // when it is hit, in milliseconds.
 shareButton.addEventListener('click', async () => {
-    const shared = hits.filter((hit) => idOf(hit.pad))
+    const shared = hits.filter((hit) => soundName(hit.pad))
     if (!shared.length) return render('Only built-in sounds fit in a link.')
-    const parts = shared.map((hit) => `${idOf(hit.pad)}-${Math.floor(hit.time * 1000)}`)
+    const parts = shared.map((hit) => `${soundName(hit.pad)}-${Math.floor(hit.time * 1000)}`)
     const link = `${location.origin}${location.pathname}#loop=${[Math.ceil(length * 1000), ...parts].join('.')}`
     try {
         await navigator.clipboard.writeText(link)
@@ -193,12 +201,11 @@ shareButton.addEventListener('click', async () => {
 })
 
 function parseLoop(text) {
-    const pads = new Map([...voices.keys()].filter(idOf).map((pad) => [idOf(pad), pad]))
     const [milliseconds, ...parts] = text.split('.')
     const duration = Number(milliseconds) / 1000
     const found = parts.map((part) => {
-        const [, id, time] = part.match(/^(\w+)-(\d+)$/) ?? []
-        return { pad: pads.get(id), time: Number(time) / 1000, layer: 1 }
+        const [, name, time] = part.match(/^(\w+)-(\d+)$/) ?? []
+        return { pad: builtInPads.get(name), time: Number(time) / 1000, layer: 1 }
     })
     const good = duration >= SHORTEST && duration <= LONGEST + 0.001
         && found.length > 0 && found.length <= MOST_HITS

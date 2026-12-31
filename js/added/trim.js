@@ -1,6 +1,6 @@
 // The waveform in the "Add a sound" form, for choosing which part to keep.
 // The file itself is saved whole, with the start and end remembered next to it.
-import { Voice, readWave } from './audio.js'
+import { Voice, readWave } from '../audio.js'
 
 const SHORTEST = 0.1
 const area = document.getElementById('trim')

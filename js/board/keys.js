@@ -1,6 +1,6 @@
 // Plays the board from the keyboard: 1 to 0, then the letter rows, in the order
 // the pads appear. Escape is "Stop all".
-import { stopAll } from './java.js'
+import { stopAll } from './board.js'
 
 const KEYS = '1234567890qwertyuiopasdfghjklzxcvbnm'
 const board = document.querySelector('main')
