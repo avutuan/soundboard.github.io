@@ -1,7 +1,7 @@
 // Records from the microphone straight into the form's "Sound" field, so a
 // recording is checked, trimmed and saved exactly like a chosen file.
-import { usePlaybackMode, useMicrophoneMode } from './audio.js'
-import { stopAll } from './board.js'
+import { usePlaybackMode, useMicrophoneMode } from '../audio.js'
+import { stopAll } from '../board/board.js'
 
 const LONGEST_SECONDS = 30
 const dialog = document.getElementById('add-dialog')

@@ -1,5 +1,5 @@
 // The board: pads, what happens when one is pressed, volume and "Stop all".
-import { Voice, setVolume } from './audio.js'
+import { Voice, setVolume } from '../audio.js'
 
 // Every pad on the board and the sound it plays, in no particular order.
 export const voices = new Map()

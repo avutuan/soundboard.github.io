@@ -1,6 +1,6 @@
 @font-face {
     font-family: Anton;
-    src: url(fonts/anton.woff2) format("woff2");
+    src: url(assets/fonts/anton.woff2) format("woff2");
     font-display: swap;
 }
 
@@ -656,7 +656,7 @@ body:has(.playing) #stop {
 main .playing {
     border-color: var(--lit);
     translate: 0 4px;
-    /* --loud follows the sound, from 0 to 1. See js/visuals.js. */
+    /* --loud follows the sound, from 0 to 1. See js/board/visuals.js. */
     scale: calc(1 + var(--loud, 0) * 0.07);
     rotate: calc(var(--loud, 0) * 2deg);
     z-index: 1;

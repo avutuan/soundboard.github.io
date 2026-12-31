@@ -1,7 +1,7 @@
-// A phone that joins a room. See room-shared.js for how rooms work.
-import { sendPressesTo } from './board.js'
-import { soundName } from './built-in.js'
-import { $, bar, status, CODE, PREFIX, RETRY, cleanName, hangUpWithPage, newPeer, remember } from './room-shared.js'
+// A phone that joins a room. See shared.js for how rooms work.
+import { sendPressesTo } from '../board/board.js'
+import { soundName } from '../board/built-in.js'
+import { $, bar, status, CODE, PREFIX, RETRY, cleanName, hangUpWithPage, newPeer, remember } from './shared.js'
 
 const GIVE_UP = 12000
 

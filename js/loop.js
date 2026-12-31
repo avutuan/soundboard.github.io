@@ -1,8 +1,8 @@
 // The loop maker: record presses, hear them back over and over, add layers on
 // top. A loop made of built-in sounds can be shared as a link.
 import { now, outputDelay, wake } from './audio.js'
-import { voices, events } from './board.js'
-import { builtInPads, soundName } from './built-in.js'
+import { voices, events } from './board/board.js'
+import { builtInPads, soundName } from './board/built-in.js'
 
 const LONGEST = 60
 const SHORTEST = 0.3

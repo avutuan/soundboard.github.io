@@ -1,8 +1,8 @@
-// The screen everyone in a room hears. See room-shared.js for how rooms work.
-import { wake } from './audio.js'
-import { press } from './board.js'
-import { builtInPads } from './built-in.js'
-import { $, bar, status, CODE, PREFIX, RETRY, cleanName, hangUpWithPage, newPeer, remember } from './room-shared.js'
+// The screen everyone in a room hears. See shared.js for how rooms work.
+import { wake } from '../audio.js'
+import { press } from '../board/board.js'
+import { builtInPads } from '../board/built-in.js'
+import { $, bar, status, CODE, PREFIX, RETRY, cleanName, hangUpWithPage, newPeer, remember } from './shared.js'
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // The ones CODE allows.
 // Quicker presses than this are ignored, per person and per pad.
@@ -92,7 +92,7 @@ function showName(pad, name) {
 
 async function showInvite() {
     const link = `${location.origin}${location.pathname}?room=${code}`
-    const { renderSVG } = await import('../lib/uqr.js')
+    const { renderSVG } = await import('../../lib/uqr.js')
     $('room-qr').innerHTML = renderSVG(link, { border: 2 })
     $('room-code').textContent = code
     $('room-link').textContent = `${location.host}${location.pathname}`

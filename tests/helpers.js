@@ -33,8 +33,8 @@ export const test = base.extend({
 })
 
 export const file = (name, mimeType, buffer) => ({ name, mimeType, buffer })
-export const mp3 = file('clip.mp3', 'audio/mpeg', readFileSync('sounds/ohhellnah.mp3'))
-export const picture = file('bruh.webp', 'image/webp', readFileSync('pictures/bruh.webp'))
+export const mp3 = file('clip.mp3', 'audio/mpeg', readFileSync('assets/sounds/ohhellnah.mp3'))
+export const picture = file('bruh.webp', 'image/webp', readFileSync('assets/pictures/bruh.webp'))
 
 export async function fillForm(page, { sound = mp3, name = 'Mine', picture } = {}) {
     if (!await page.locator('#add-dialog').isVisible()) await page.locator('#add').click()

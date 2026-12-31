@@ -1,5 +1,5 @@
 // Sounds visitors add for themselves: the form, and their pads on the board.
-import { wirePad, unwirePad } from './board.js'
+import { wirePad, unwirePad } from '../board/board.js'
 import { loadSounds, saveSound, deleteSound } from './saved-sounds.js'
 import { showTrim, hideTrim, chosenPart } from './trim.js'
 

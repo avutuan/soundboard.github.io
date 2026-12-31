@@ -7,16 +7,16 @@
     <meta name="description" content="Click a pad, hear a meme.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔊</text></svg>">
     <meta name="theme-color" content="#1e90ff">
-    <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <script type="module" src="js/board.js"></script>
-    <script type="module" src="js/added.js"></script>
-    <script type="module" src="js/record.js"></script>
+    <script type="module" src="js/board/board.js"></script>
+    <script type="module" src="js/added/added.js"></script>
+    <script type="module" src="js/added/record.js"></script>
     <script type="module" src="js/loop.js"></script>
-    <script type="module" src="js/room-host.js"></script>
-    <script type="module" src="js/room-guest.js"></script>
-    <script type="module" src="js/keys.js"></script>
-    <script type="module" src="js/visuals.js"></script>
+    <script type="module" src="js/rooms/host.js"></script>
+    <script type="module" src="js/rooms/guest.js"></script>
+    <script type="module" src="js/board/keys.js"></script>
+    <script type="module" src="js/board/visuals.js"></script>
 </head>
 <body>
     <canvas id="visuals" aria-hidden="true"></canvas>
@@ -31,43 +31,43 @@
         <button type="button" id="stop">Stop all</button>
     </header>
     <main>
-        <button type="button" class="wide" data-sound="sounds/vineboom.mp3">
+        <button type="button" class="wide" data-sound="assets/sounds/vineboom.mp3">
             <picture>
-                <source srcset="pictures/still/vineboom.webp" media="(prefers-reduced-motion: reduce)">
-                <img src="pictures/vineboom.webp" alt="Vine boom" width="400" height="264">
+                <source srcset="assets/pictures/still/vineboom.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="assets/pictures/vineboom.webp" alt="Vine boom" width="400" height="264">
             </picture>
         </button>
-        <button type="button" class="wide" data-sound="sounds/dreams.mp3" data-volume="0.8" data-stream>
+        <button type="button" class="wide" data-sound="assets/sounds/dreams.mp3" data-volume="0.8" data-stream>
             <picture>
-                <source srcset="pictures/still/dreams.webp" media="(prefers-reduced-motion: reduce)">
-                <img src="pictures/dreams.webp" alt="" width="400" height="225">
+                <source srcset="assets/pictures/still/dreams.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="assets/pictures/dreams.webp" alt="" width="400" height="225">
             </picture>
             <span class="caption">Dreams</span>
         </button>
-        <button type="button" data-sound="sounds/bruh.mp3">
+        <button type="button" data-sound="assets/sounds/bruh.mp3">
             <picture>
-                <source srcset="pictures/still/bruh.webp" media="(prefers-reduced-motion: reduce)">
-                <img src="pictures/bruh.webp" alt="Bruh" width="400" height="400">
+                <source srcset="assets/pictures/still/bruh.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="assets/pictures/bruh.webp" alt="Bruh" width="400" height="400">
             </picture>
         </button>
-        <button type="button" data-sound="sounds/ohhellnah.mp3">
+        <button type="button" data-sound="assets/sounds/ohhellnah.mp3">
             <picture>
-                <source srcset="pictures/still/ohhellnah.webp" media="(prefers-reduced-motion: reduce)">
-                <img src="pictures/ohhellnah.webp" alt="Oh hell naw" width="400" height="400">
+                <source srcset="assets/pictures/still/ohhellnah.webp" media="(prefers-reduced-motion: reduce)">
+                <img src="assets/pictures/ohhellnah.webp" alt="Oh hell naw" width="400" height="400">
             </picture>
         </button>
-        <button type="button" data-sound="sounds/a_ohhellnah.mp3">
-            <img src="pictures/ohhellnahswag.gif" alt="Oh hell naw, swag version" width="220" height="220">
+        <button type="button" data-sound="assets/sounds/a_ohhellnah.mp3">
+            <img src="assets/pictures/ohhellnahswag.gif" alt="Oh hell naw, swag version" width="220" height="220">
         </button>
-        <button type="button" class="emoji" data-sound="sounds/airhorn.mp3">
+        <button type="button" class="emoji" data-sound="assets/sounds/airhorn.mp3">
             <span aria-hidden="true">📢</span>
             <span class="caption">Air horn</span>
         </button>
-        <button type="button" class="emoji" data-sound="sounds/rimshot.mp3">
+        <button type="button" class="emoji" data-sound="assets/sounds/rimshot.mp3">
             <span aria-hidden="true">🥁</span>
             <span class="caption">Ba dum tss</span>
         </button>
-        <button type="button" class="emoji" data-sound="sounds/sadtrombone.mp3">
+        <button type="button" class="emoji" data-sound="assets/sounds/sadtrombone.mp3">
             <span aria-hidden="true">🎺</span>
             <span class="caption">Sad trombone</span>
         </button>

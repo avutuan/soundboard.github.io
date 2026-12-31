@@ -1,5 +1,5 @@
-// Rooms: one screen plays the sounds (room-host.js), and every phone that joins
-// becomes its pads (room-guest.js). Phones connect straight to that screen
+// Rooms: one screen plays the sounds (host.js), and every phone that joins
+// becomes its pads (guest.js). Phones connect straight to that screen
 // (WebRTC, through PeerJS), and PeerJS's free public server only introduces
 // them to each other. This file is what both sides need.
 const NAME_LENGTH = 16
@@ -23,7 +23,7 @@ export function remember(storage, key, value) {
 }
 
 export async function newPeer(...options) {
-    await import('../lib/peerjs.min.js')
+    await import('../../lib/peerjs.min.js')
     return new window.Peer(...options)
 }
 
