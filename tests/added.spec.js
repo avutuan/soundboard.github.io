@@ -59,6 +59,39 @@ test.describe('when the browser is out of space', () => {
     })
 })
 
+test.describe('a sound cancelled while it is still being checked', () => {
+    const submit = (page) => page.locator('#add-dialog [type=submit]')
+
+    test.beforeEach(async ({ page }) => {
+        await page.evaluate(() => {
+            const decode = HTMLImageElement.prototype.decode
+            HTMLImageElement.prototype.decode = async function () {
+                await new Promise((resolve) => { window.finishCheck = resolve })
+                return decode.call(this)
+            }
+        })
+        await fillForm(page, { name: 'Cancelled', picture })
+        await submit(page).click()
+        await page.waitForFunction(() => window.finishCheck)
+        await page.locator('#add-cancel').click()
+        await fillForm(page, { name: 'Next' })
+    })
+
+    test('is not added, and leaves the reopened form alone', async ({ page }) => {
+        await page.evaluate(() => window.finishCheck())
+        await page.waitForTimeout(300)
+        await expect(page.locator('.added')).toHaveCount(0)
+        await expect(page.locator('#add-dialog [name=name]')).toHaveValue('Next')
+        await submit(page).click()
+        await expect(page.locator('.added .caption')).toHaveText(['Next'])
+    })
+
+    test('does not hold up the next one', async ({ page }) => {
+        await submit(page).click({ timeout: 3000 })
+        await expect(page.locator('.added .caption')).toHaveText(['Next'])
+    })
+})
+
 test('removing a pad asks first, silences it and is permanent', async ({ page }) => {
     await addSound(page, { sound: mp3 })
     await page.locator('#edit').click()

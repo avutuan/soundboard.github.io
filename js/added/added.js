@@ -11,7 +11,13 @@ const addPad = document.getElementById('add')
 const editButton = document.getElementById('edit')
 const dialog = document.getElementById('add-dialog')
 const form = dialog.querySelector('form')
+const submitButton = form.querySelector('[type="submit"]')
 const errorText = document.getElementById('add-error')
+
+// Counts how often the form was opened. Checking a file can take a while, and by
+// then the visitor may have cancelled, or even opened the form again.
+let visit = 0
+const stillOpen = (mine) => dialog.open && mine === visit
 
 function showPad({ id, name, sound, picture, start, end }) {
     const holder = document.createElement('div')
@@ -116,6 +122,7 @@ async function findProblem({ name, sound, picture }) {
 }
 
 async function addSound() {
+    const mine = visit
     const entry = {
         name: form.elements.name.value.trim(),
         sound: form.elements.sound.files[0],
@@ -123,8 +130,7 @@ async function addSound() {
         ...chosenPart(),
     }
     const problem = await findProblem(entry)
-    // Cancelled while the files were being checked.
-    if (!dialog.open) return
+    if (!stillOpen(mine)) return
     if (problem) {
         errorText.textContent = problem
         return
@@ -134,26 +140,28 @@ async function addSound() {
         entry.id = await saveSound(entry)
     } catch (error) {
         console.error('Could not save the sound', error)
-        errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
+        if (stillOpen(mine)) errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
         return
     }
     showPad(entry)
-    dialog.close()
+    if (stillOpen(mine)) dialog.close()
     // Asks the browser not to clear the sounds when it runs low on space.
     navigator.storage?.persist?.().catch(() => {})
 }
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault()
-    const submit = form.querySelector('[type="submit"]')
-    submit.disabled = true
+    const mine = visit
+    submitButton.disabled = true
     errorText.textContent = ''
     await addSound()
-    submit.disabled = false
+    if (mine === visit) submitButton.disabled = false
 })
 
 addPad.addEventListener('click', () => {
+    visit++
     form.reset()
+    submitButton.disabled = false
     errorText.textContent = ''
     dialog.showModal()
 })

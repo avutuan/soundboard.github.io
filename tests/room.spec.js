@@ -149,3 +149,60 @@ test('says so when a room cannot be opened or the code is wrong', async ({ page 
     await expect(page.locator('#room-start')).toBeEnabled()
     await expect(page.locator('#room')).toBeHidden()
 })
+
+test('Room shows no code until the room is open', async ({ page }) => {
+    let finishOpening
+    await page.routeWebSocket('wss://0.peerjs.com/**', (socket) => {
+        finishOpening = () => socket.send(JSON.stringify({ type: 'OPEN' }))
+    })
+    await page.goto('/')
+    await page.locator('#room-open').click()
+    await page.locator('#room-start').click()
+    await expect.poll(() => Boolean(finishOpening)).toBe(true)
+    await page.locator('#room-lobby .room-done').click()
+    await page.locator('#room-open').click()
+    await expect(page.locator('#room-lobby')).toBeVisible()
+    await expect(page.locator('#room-start')).toBeDisabled()
+    await expect(page.locator('#room-invite')).toBeHidden()
+
+    finishOpening()
+    await expect(page.locator('#room-code')).toHaveText(/^[A-Z]{5}$/)
+    await expect(page.locator('#room-lobby')).toBeHidden()
+})
+
+test.describe('when a file does not arrive', () => {
+    test.use({ allowedErrors: ['Failed to load resource'] })
+    const failOnce = (page, path) => page.route(path, (route) => route.abort(), { times: 1 })
+
+    test('a room without its QR code still works, and can be closed', async ({ page }) => {
+        await fakeServer()(page)
+        await failOnce(page, '**/lib/uqr.js*')
+        await page.goto('/')
+        await page.locator('#room-open').click()
+        await page.locator('#room-start').click()
+        await expect(page.locator('#room-code')).toHaveText(/^[A-Z]{5}$/)
+        await expect(page.locator('#room-scan')).toHaveText(/didn't load/)
+        await expect(page.locator('#room-error')).toBeEmpty()
+        await page.locator('#room-invite .room-done').click()
+
+        await page.locator('#room-show').click()
+        await expect(page.locator('#room-qr svg')).toBeVisible()
+        await expect(page.locator('#room-scan')).toHaveText(/^Scan/)
+        await page.locator('#room-invite .room-done').click()
+
+        await page.locator('#room-close').click()
+        await expect(page.locator('#room')).toBeHidden()
+        await page.waitForTimeout(600) // It hangs up half a second later.
+        await page.locator('#room-open').click()
+        await expect(page.locator('#room-start')).toBeVisible()
+    })
+
+    test('a phone that was offline gets through once it is back', async ({ page }) => {
+        await fakeServer()(page)
+        await failOnce(page, '**/lib/peerjs.min.js*')
+        await page.goto('/?room=abcde')
+        await page.locator('#name-dialog [type=submit]').click()
+        await expect(page.locator('#room-status')).toHaveText('No internet. Trying again.')
+        await expect(page.locator('#room-status')).toHaveText("Room ABCDE isn't open. Waiting for it.", { timeout: 10000 })
+    })
+})

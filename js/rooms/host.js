@@ -92,8 +92,17 @@ function showName(pad, name) {
 
 async function showInvite() {
     const link = `${location.origin}${location.pathname}?room=${code}`
-    const { renderSVG } = await import('../../lib/uqr.js')
-    $('room-qr').innerHTML = renderSVG(link, { border: 2 })
+    try {
+        const { renderSVG } = await import('../../lib/uqr.js')
+        $('room-qr').innerHTML = renderSVG(link, { border: 2 })
+        $('room-qr').hidden = false
+        $('room-scan').textContent = 'Scan this with your phone.'
+    } catch (error) {
+        // People can still type the code.
+        console.warn('Could not draw the QR code', error)
+        $('room-qr').hidden = true
+        $('room-scan').textContent = "The QR code didn't load."
+    }
     $('room-code').textContent = code
     $('room-link').textContent = `${location.host}${location.pathname}`
     $('room-lobby').hidden = true
@@ -102,7 +111,8 @@ async function showInvite() {
 }
 
 $('room-open').addEventListener('click', () => {
-    if (peer) return showInvite()
+    // The bar shows once the room is open. Until then its code may still change.
+    if (!bar.hidden) return showInvite()
     $('room-error').textContent = ''
     $('room-lobby').hidden = false
     $('room-invite').hidden = true
