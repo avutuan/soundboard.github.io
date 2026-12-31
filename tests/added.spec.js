@@ -59,6 +59,23 @@ test.describe('when the browser is out of space', () => {
     })
 })
 
+test('a sound cancelled while it is being saved is not kept', async ({ page }) => {
+    await page.evaluate(() => {
+        const add = IDBObjectStore.prototype.add
+        IDBObjectStore.prototype.add = function (entry) {
+            document.getElementById('add-cancel').click()
+            return add.call(this, entry)
+        }
+    })
+    await fillForm(page)
+    await page.locator('#add-dialog [type=submit]').click()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.added')).toHaveCount(0)
+    await page.reload()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.added')).toHaveCount(0)
+})
+
 test.describe('a sound cancelled while it is still being checked', () => {
     const submit = (page) => page.locator('#add-dialog [type=submit]')
 

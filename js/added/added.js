@@ -143,8 +143,12 @@ async function addSound() {
         if (stillOpen(mine)) errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
         return
     }
+    if (!stillOpen(mine)) {
+        await deleteSound(entry.id).catch((error) => console.error('Could not remove the cancelled sound', error))
+        return
+    }
     showPad(entry)
-    if (stillOpen(mine)) dialog.close()
+    dialog.close()
     // Asks the browser not to clear the sounds when it runs low on space.
     navigator.storage?.persist?.().catch(() => {})
 }

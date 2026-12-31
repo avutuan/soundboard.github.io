@@ -170,6 +170,16 @@ test('Room shows no code until the room is open', async ({ page }) => {
     await expect(page.locator('#room-lobby')).toBeHidden()
 })
 
+test('the room code does not wait for a slow QR code', async ({ page }) => {
+    await fakeServer()(page)
+    await page.route('**/lib/uqr.js*', () => {}) // Never answers.
+    await page.goto('/')
+    await openRoom(page)
+    await page.locator('#room-close').click()
+    await page.locator('#room-open').click()
+    await expect(page.locator('#room-start')).toBeEnabled()
+})
+
 test.describe('when a file does not arrive', () => {
     test.use({ allowedErrors: ['Failed to load resource'] })
     const failOnce = (page, path) => page.route(path, (route) => route.abort(), { times: 1 })

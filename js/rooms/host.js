@@ -91,23 +91,24 @@ function showName(pad, name) {
 }
 
 async function showInvite() {
-    const link = `${location.origin}${location.pathname}?room=${code}`
-    try {
-        const { renderSVG } = await import('../../lib/uqr.js')
-        $('room-qr').innerHTML = renderSVG(link, { border: 2 })
-        $('room-qr').hidden = false
-        $('room-scan').textContent = 'Scan this with your phone.'
-    } catch (error) {
-        // People can still type the code.
-        console.warn('Could not draw the QR code', error)
-        $('room-qr').hidden = true
-        $('room-scan').textContent = "The QR code didn't load."
-    }
+    $('room-qr').hidden = true
+    $('room-scan').textContent = 'Scan this with your phone.'
     $('room-code').textContent = code
     $('room-link').textContent = `${location.host}${location.pathname}`
     $('room-lobby').hidden = true
     $('room-invite').hidden = false
     if (!$('room-dialog').open) $('room-dialog').showModal()
+
+    // Comes last, so people can type the code even if this is slow or fails.
+    const link = `${location.origin}${location.pathname}?room=${code}`
+    try {
+        const { renderSVG } = await import('../../lib/uqr.js')
+        $('room-qr').innerHTML = renderSVG(link, { border: 2 })
+        $('room-qr').hidden = false
+    } catch (error) {
+        console.warn('Could not draw the QR code', error)
+        $('room-scan').textContent = 'The QR code didn\'t load. Close this and press "Show code" to try again.'
+    }
 }
 
 $('room-open').addEventListener('click', () => {
@@ -127,7 +128,7 @@ $('room-start').addEventListener('click', async () => {
         await openRoom()
         bar.hidden = false
         showPeople()
-        await showInvite()
+        showInvite()
     } catch (error) {
         console.warn('Could not open a room', error)
         peer = undefined
