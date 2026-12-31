@@ -1,7 +1,7 @@
 // Makes the page move with the sound: pads that are playing pulse, and bars
 // rise behind the board. Does nothing for people who turn off motion.
 import { analyser } from './audio.js'
-import { events } from './java.js'
+import { events } from './board.js'
 
 const BARS = 40
 const board = document.querySelector('main')

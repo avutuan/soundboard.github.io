@@ -1,6 +1,4 @@
-import { test, expect, loudness } from './helpers.js'
-
-const pad = (page, name) => page.getByRole('button', { name, exact: true })
+import { test, expect, loudness, pad } from './helpers.js'
 
 test.beforeEach(({ page }) => page.goto('/'))
 

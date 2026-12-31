@@ -1,6 +1,6 @@
-// Sounds visitors add for themselves. They live in this browser's IndexedDB
-// (localStorage is too small for audio) and are never uploaded anywhere.
-import { wirePad, unwirePad } from './java.js'
+// Sounds visitors add for themselves: the form, and their pads on the board.
+import { wirePad, unwirePad } from './board.js'
+import { loadSounds, saveSound, deleteSound } from './saved-sounds.js'
 import { showTrim, hideTrim, chosenPart } from './trim.js'
 
 const MAX_BYTES = 20 * 1024 * 1024
@@ -12,32 +12,6 @@ const editButton = document.getElementById('edit')
 const dialog = document.getElementById('add-dialog')
 const form = dialog.querySelector('form')
 const errorText = document.getElementById('add-error')
-
-function openDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open('soundboard', 1)
-        request.onupgradeneeded = () => {
-            request.result.createObjectStore('sounds', { keyPath: 'id', autoIncrement: true })
-        }
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-    })
-}
-
-// Runs one request on the store, and resolves once it is safely on disk.
-async function store(mode, run) {
-    const database = await openDatabase()
-    try {
-        return await new Promise((resolve, reject) => {
-            const transaction = database.transaction('sounds', mode)
-            const request = run(transaction.objectStore('sounds'))
-            transaction.oncomplete = () => resolve(request.result)
-            transaction.onabort = () => reject(transaction.error)
-        })
-    } finally {
-        database.close()
-    }
-}
 
 function showPad({ id, name, sound, picture, start, end }) {
     const holder = document.createElement('div')
@@ -74,7 +48,7 @@ function showPad({ id, name, sound, picture, start, end }) {
 async function removePad(id, name, holder, src) {
     if (!confirm(`Remove "${name}"? This can't be undone.`)) return
     try {
-        await store('readwrite', (sounds) => sounds.delete(id))
+        await deleteSound(id)
     } catch (error) {
         console.error(`Could not remove ${name}`, error)
         alert(`Could not remove "${name}". Please try again.`)
@@ -157,7 +131,7 @@ async function addSound() {
     }
 
     try {
-        entry.id = await store('readwrite', (sounds) => sounds.add(entry))
+        entry.id = await saveSound(entry)
     } catch (error) {
         console.error('Could not save the sound', error)
         errorText.textContent = "This browser couldn't save the sound. It may be out of space or in private mode."
@@ -192,6 +166,6 @@ dialog.addEventListener('close', hideTrim)
 document.getElementById('add-cancel').addEventListener('click', () => dialog.close())
 editButton.addEventListener('click', () => setEditing(!board.classList.contains('editing')))
 
-store('readonly', (sounds) => sounds.getAll())
+loadSounds()
     .then((entries) => entries.forEach(showPad))
     .catch((error) => console.error('Could not load the added sounds', error))

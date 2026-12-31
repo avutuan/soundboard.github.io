@@ -1,4 +1,4 @@
-import { test, expect, addSound, lowestPad } from './helpers.js'
+import { test, expect, addSound, fitsWidth, lowestPad } from './helpers.js'
 
 test.beforeEach(({ page }) => page.goto('/'))
 const builtIn = (page) => page.locator('main > [data-sound]')
@@ -18,7 +18,7 @@ test('all built-in pads fit on the screen', async ({ page }) => {
         expect(await lowestPad(page), `${width}x${height}`).toBeLessThanOrEqual(height)
         const smallest = await builtIn(page).evaluateAll((pads) => Math.min(...pads.map((pad) => pad.offsetHeight)))
         expect(smallest, `${width}x${height}`).toBeGreaterThan(80)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        expect(await fitsWidth(page)).toBe(true)
     }
 })
 

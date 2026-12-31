@@ -99,7 +99,7 @@ test.describe('connected', () => {
         await connectTo(page)
         await page.goto('/')
         await page.evaluate(async () => {
-            const { events } = await import('/java.js')
+            const { events } = await import('/js/board.js')
             window.presses = 0
             events.addEventListener('press', () => { presses++ })
         })

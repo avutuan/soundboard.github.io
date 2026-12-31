@@ -1,4 +1,4 @@
-import { test, expect, addSound, fillForm, file, mp3, picture } from './helpers.js'
+import { test, expect, addSound, fillForm, file, fitsWidth, mp3, picture } from './helpers.js'
 
 test.beforeEach(({ page }) => page.goto('/'))
 
@@ -25,7 +25,7 @@ test('names are shown as text, and the longest one fits its pad', async ({ page 
         const caption = await page.locator('.added .caption').last().boundingBox()
         expect(caption.y).toBeGreaterThanOrEqual(pad.y)
         expect(caption.y + caption.height).toBeLessThanOrEqual(pad.y + pad.height)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        expect(await fitsWidth(page)).toBe(true)
     }
 })
 

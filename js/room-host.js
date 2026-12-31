@@ -1,42 +1,13 @@
-// Rooms: one screen plays the sounds, and every phone that joins becomes its
-// pads. Phones connect straight to that screen (WebRTC, through PeerJS), and
-// PeerJS's free public server only introduces them to each other.
+// The screen everyone in a room hears. See room-shared.js for how rooms work.
 import { wake } from './audio.js'
-import { press, sendPressesTo } from './java.js'
+import { press } from './board.js'
+import { builtInPads } from './built-in.js'
+import { $, bar, status, CODE, PREFIX, RETRY, cleanName, hangUpWithPage, newPeer, remember } from './room-shared.js'
 
-const PREFIX = 'tuans-sound-board-'
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // No I or O, which look like 1 and 0.
-const CODE = /^[A-HJ-NP-Z]{5}$/
-const NAME_LENGTH = 16
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // The ones CODE allows.
 // Quicker presses than this are ignored, per person and per pad.
 const PERSON_PAUSE = 200
 const PAD_PAUSE = 120
-const RETRY = 2500
-const GIVE_UP = 12000
-
-const $ = (id) => document.getElementById(id)
-const bar = $('room')
-const status = $('room-status')
-const builtIn = new Map([...document.querySelectorAll('[data-sound]')]
-    .map((pad) => [pad.dataset.sound.match(/([^/]+)\.\w+$/)[1], pad]))
-
-// Safari and Chrome both throw when storage is blocked.
-function remember(storage, key, value) {
-    try {
-        if (value === undefined) return window[storage].getItem(key)
-        if (value === null) window[storage].removeItem(key)
-        else window[storage].setItem(key, value)
-    } catch {}
-}
-
-async function newPeer(...options) {
-    await import('./lib/peerjs.min.js')
-    return new window.Peer(...options)
-}
-
-const cleanName = (name) => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_LENGTH) || 'Someone'
-
-// The screen everyone hears
 
 let peer
 let code
@@ -98,7 +69,7 @@ function welcome(connection) {
         }
     })
     connection.on('data', (message) => {
-        const pad = builtIn.get(message?.pad)
+        const pad = builtInPads.get(message?.pad)
         const time = performance.now()
         if (!pad || time - person.last < PERSON_PAUSE || time - (lastPress.get(pad) ?? 0) < PAD_PAUSE) return
         person.last = time
@@ -121,7 +92,7 @@ function showName(pad, name) {
 
 async function showInvite() {
     const link = `${location.origin}${location.pathname}?room=${code}`
-    const { renderSVG } = await import('./lib/uqr.js')
+    const { renderSVG } = await import('../lib/uqr.js')
     $('room-qr').innerHTML = renderSVG(link, { border: 2 })
     $('room-code').textContent = code
     $('room-link').textContent = `${location.host}${location.pathname}`
@@ -177,86 +148,4 @@ $('room-close').addEventListener('click', () => {
     setTimeout(() => closing.destroy(), 500)
 })
 
-// A phone that joins
-
-let connection
-let attempt = 0
-
-async function connect(name) {
-    const mine = ++attempt
-    let phone
-    let timer
-    const again = (message) => {
-        if (mine !== attempt) return
-        attempt++
-        clearTimeout(timer)
-        connection = undefined
-        status.textContent = message
-        setTimeout(() => {
-            phone?.destroy()
-            if (attempt === mine + 1) connect(name)
-        }, RETRY)
-    }
-    timer = setTimeout(again, GIVE_UP, "Can't reach the big screen. Trying again. The same Wi-Fi may help.")
-
-    try {
-        phone = peer = await newPeer()
-    } catch {
-        return again('No internet. Trying again.')
-    }
-    phone.on('error', (error) => {
-        // Losing the introductions server doesn't matter once we're in.
-        if (connection?.open) return
-        again(error.type === 'peer-unavailable'
-            ? `Room ${code} isn't open. Waiting for it.`
-            : 'Connection lost. Trying again.')
-    })
-    phone.on('open', () => {
-        if (mine !== attempt || connection) return
-        const line = connection = phone.connect(PREFIX + code, { metadata: { name }, serialization: 'json', reliable: true })
-        line.on('open', () => {
-            clearTimeout(timer)
-            status.textContent = `You're in room ${code}. Press a pad!`
-        })
-        line.on('data', (message) => {
-            if (!message?.closed) return
-            attempt++
-            connection = undefined
-            status.textContent = 'The room has closed. Thanks for playing!'
-        })
-        line.on('close', () => again('Connection lost. Trying again.'))
-    })
-}
-
-function join(room) {
-    code = room
-    document.body.classList.add('guest')
-    bar.hidden = false
-    status.textContent = `Joining room ${code}`
-    sendPressesTo((pad) => {
-        if (!connection?.open) return
-        connection.send({ pad: pad.dataset.sound.match(/([^/]+)\.\w+$/)[1] })
-        pad.classList.add('sent')
-        setTimeout(() => pad.classList.remove('sent'), 200)
-    })
-
-    const form = $('name-form')
-    form.elements.name.value = remember('localStorage', 'name') ?? ''
-    $('name-dialog').addEventListener('close', () => {
-        const name = cleanName(form.elements.name.value)
-        remember('localStorage', 'name', form.elements.name.value.trim() ? name : null)
-        connect(name)
-    })
-    $('name-dialog').showModal()
-}
-$('room-leave').addEventListener('click', () => { location.href = location.pathname })
-
-const invited = new URLSearchParams(location.search).get('room')?.toUpperCase()
-if (CODE.test(invited)) join(invited)
-
-// Tells the other side right away, instead of leaving it to time out. The page
-// may come back from the browser's memory, so start over if it does.
-window.addEventListener('pagehide', () => peer?.destroy())
-window.addEventListener('pageshow', (event) => {
-    if (event.persisted && peer) location.reload()
-})
+hangUpWithPage(() => peer)
